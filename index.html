@@ -15,12 +15,86 @@ a.tile:active{transform:translateY(2px)}
 .nm{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;font-weight:900;font-size:clamp(19px,1.8vw,24px)}
 .tag{font-size:15px;font-weight:800;border-radius:10px;padding:3px 10px;color:#fff;white-space:nowrap}
 .mat{background:#1f6fd1}.cod{background:#2e9e5b}.sci{background:#d1662a}
+
+/* account unico (Valerio 8/12/2026): solo nome e cognome, salvato sul computer */
+.barra{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:3vh}
+.btn{display:flex;align-items:center;gap:12px;padding:10px 24px;background:#F4F5E4;border:5px solid #FFC300;border-radius:20px;font:900 24px "Segoe UI";color:#2C2C2C;cursor:pointer;box-shadow:0 6px 0 #000}
+.btn.giallo{background:#FFC300}.btn.rosso{background:#E5484D;color:#fff;border-color:#E5484D}
+.btn:active{transform:translateY(3px)}
+.vela{display:flex;flex-wrap:wrap;gap:3vw;justify-content:center;max-width:1200px}
+.bimbo{width:240px;min-height:230px;background:#F4F5E4;border:6px solid #FFC300;border-radius:22px;box-shadow:0 8px 0 #000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;cursor:pointer;font:900 26px "Segoe UI";color:#2C2C2C;text-align:center}
+.bimbo:focus-visible,.btn:focus-visible{outline:5px solid #fff}
+.bimbo.nuovo{background:#FFC300;border-color:#F4F5E4}
+.form{display:flex;flex-direction:column;gap:18px;align-items:center;max-width:620px;width:100%}
+.form label{font:900 28px "Segoe UI";color:#F4F5E4;align-self:flex-start}
+.form input{width:100%;padding:14px 18px;font:700 34px "Segoe UI";border:6px solid #FFC300;border-radius:18px;background:#F4F5E4;color:#2C2C2C}
+.segni{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.segno{width:84px;height:84px;border:6px solid #F4F5E4;border-radius:18px;background:#F4F5E4;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.segno.sel{border-color:#FFC300;background:#FFC300}
+.badge{position:absolute;top:10px;right:10px;background:#FFC300;border:4px solid #2C2C2C;border-radius:14px;padding:2px 12px;font:900 18px "Segoe UI";color:#2C2C2C}
+a.tile{position:relative}
+.dc{position:absolute;left:10px;bottom:62px;z-index:2;background:#F4F5E4;border:4px solid #2C2C2C;border-radius:14px;padding:4px 14px;font:900 17px "Segoe UI";color:#2C2C2C;cursor:pointer}
+.vel{position:fixed;inset:0;background:rgba(44,44,44,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;z-index:20}
+.vel .q{font:900 48px "Segoe UI";color:#FFC300;text-align:center;max-width:900px}
+.vel .bb{display:flex;gap:50px}.vel .bb .btn{font-size:56px;padding:18px 60px}
+.err{color:#FF9AA0;font:800 24px "Segoe UI";min-height:30px}
 </style></head><body>
 <h1>Giochi Computer Junior</h1>
+<div id="app"></div>
+<div id="home" hidden><div class="barra" id="barra"></div>
 <div class="menu">
-  <a class="tile" href="https://valerioquatrano.github.io/citta-dei-costruttori/"><div class="im"><img src="img/citta.jpg" alt=""></div><div class="nm">La città dei costruttori <span class="tag cod">coding</span></div></a>
-  <a class="tile" href="https://valerioquatrano.github.io/battaglia-navale/"><div class="im"><img src="img/battaglia.jpg" alt=""></div><div class="nm">Battaglia navale cartesiana <span class="tag mat">matematica</span></div></a>
-  <a class="tile" href="https://valerioquatrano.github.io/piccoli-ingegneri/"><div class="im"><img src="img/ponti.jpg" alt=""></div><div class="nm">I piccoli ingegneri <span class="tag sci">ingegneria</span></div></a>
-  <a class="tile" href="https://valerioquatrano.github.io/come-funziona-il-computer/"><div class="im"><img src="img/computer.jpg" alt=""></div><div class="nm">Come funziona il computer <span class="tag cod">coding</span></div></a>
+  <a class="tile" data-g="citta" href="https://valerioquatrano.github.io/citta-dei-costruttori/"><div class="im"><img src="img/citta.jpg" alt=""></div><div class="nm">La città dei costruttori <span class="tag cod">coding</span></div></a>
+  <a class="tile" data-g="battaglia" href="https://valerioquatrano.github.io/battaglia-navale/"><div class="im"><img src="img/battaglia.jpg" alt=""></div><div class="nm">Battaglia navale cartesiana <span class="tag mat">matematica</span></div></a>
+  <a class="tile" data-g="ponti" href="https://valerioquatrano.github.io/piccoli-ingegneri/"><div class="im"><img src="img/ponti.jpg" alt=""></div><div class="nm">I piccoli ingegneri <span class="tag sci">ingegneria</span></div></a>
+  <a class="tile" data-g="computer" href="https://valerioquatrano.github.io/come-funziona-il-computer/"><div class="im"><img src="img/computer.jpg" alt=""></div><div class="nm">Come funziona il computer <span class="tag cod">coding</span></div></a>
 </div>
+</div>
+<script>
+/* Account unico: nome e cognome, nessuna email. Dati sul computer (localStorage, stessa origine di tutti i giochi). */
+var SEGNI=[['cerchio','#C62828','<circle cx="30" cy="30" r="24" fill="#C62828"/>'],['triangolo','#1565C0','<path d="M30 6L54 52H6Z" fill="#1565C0"/>'],['quadrato','#2E7D32','<rect x="8" y="8" width="44" height="44" rx="4" fill="#2E7D32"/>'],['rombo','#6A1B9A','<path d="M30 4L56 30L30 56L4 30Z" fill="#6A1B9A"/>'],['stella','#E65100','<path d="M30 4L37 22L56 23L41 35L46 54L30 44L14 54L19 35L4 23L23 22Z" fill="#E65100"/>'],['mezzaluna','#00695C','<path d="M40 6A26 26 0 1 0 40 54A20 20 0 1 1 40 6Z" fill="#00695C"/>']];
+var GIOCHI={battaglia:['bn-partita','bn-fatti'],ponti:['ponti-fatti'],computer:['computer-fatti'],citta:[]};
+function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function sv(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function utenti(){try{return JSON.parse(ls('ej-utenti')||'[]')}catch(e){return[]}}
+function attivo(){var id=ls('ej-attivo');return utenti().filter(function(u){return u.id===id})[0]||null}
+function svg(i,s){return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 60 60">'+SEGNI[i][2]+'</svg>'}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function pulisci(t){return t.replace(/\s+/g,' ').trim().replace(/(^|[\s'-])(\S)/g,function(m,a,b){return a+b.toUpperCase()}).replace(/(\S)(\S*)/g,function(m,a,b){return a+b.toLowerCase()}).replace(/(^|[\s'-])(\S)/g,function(m,a,b){return a+b.toUpperCase()})}
+function haDati(g,id){return GIOCHI[g].some(function(k){var v=ls(k+'@'+id);return v&&v!=='[]'&&v!=='null'})}
+function cancella(gs,id){gs.forEach(function(g){GIOCHI[g].forEach(function(k){try{localStorage.removeItem(k+'@'+id)}catch(e){}})})}
+function conferma(domanda,ok){var v=document.createElement('div');v.className='vel';v.setAttribute('role','alertdialog');v.innerHTML='<div class="q">'+domanda+'</div><div class="bb"><div class="btn giallo" tabindex="0" id="no">NO</div><div class="btn rosso" tabindex="0" id="si">SÌ</div></div>';document.body.appendChild(v);
+  function a(id,f){var e=v.querySelector(id);e.onclick=f;e.onkeydown=function(ev){if(ev.key==='Enter'||ev.key===' ')f()}}
+  a('#no',function(){v.remove()});a('#si',function(){v.remove();ok()});v.querySelector('#no').focus()}
+function scelta(){
+  document.getElementById('home').hidden=true;var A=document.getElementById('app'),U=utenti();
+  var h='<div class="vela">';U.forEach(function(u,i){h+='<div class="bimbo" tabindex="0" data-i="'+i+'">'+svg(u.segno,90)+esc(u.nome)+' '+esc(u.cognome)+'</div>'});
+  h+='<div class="bimbo nuovo" tabindex="0" id="nuovo"><svg width="90" height="90" viewBox="0 0 60 60"><path d="M30 8V52M8 30H52" stroke="#2C2C2C" stroke-width="9" stroke-linecap="round"/></svg>Nuovo</div></div>';
+  A.innerHTML=h;
+  [].forEach.call(A.querySelectorAll('[data-i]'),function(e){function f(){sv('ej-attivo',U[+e.getAttribute('data-i')].id);home()}e.onclick=f;e.onkeydown=function(ev){if(ev.key==='Enter')f()}});
+  var n=document.getElementById('nuovo');n.onclick=nuovo;n.onkeydown=function(ev){if(ev.key==='Enter')nuovo()};
+}
+function nuovo(){
+  var A=document.getElementById('app'),s=0,h='<div class="form"><label for="nm">Nome</label><input id="nm" autocomplete="off" maxlength="30"><label for="cg">Cognome</label><input id="cg" autocomplete="off" maxlength="30"><label>Il tuo segno</label><div class="segni">';
+  SEGNI.forEach(function(g,i){h+='<div class="segno'+(i===0?' sel':'')+'" tabindex="0" data-s="'+i+'" role="button" aria-label="'+g[0]+'">'+svg(i,56)+'</div>'});
+  h+='</div><div class="err" id="err"></div><div class="barra"><div class="btn" tabindex="0" id="ind">Indietro</div><div class="btn giallo" tabindex="0" id="ok">Avanti</div></div></div>';A.innerHTML=h;
+  [].forEach.call(A.querySelectorAll('.segno'),function(e){function f(){[].forEach.call(A.querySelectorAll('.segno'),function(x){x.classList.remove('sel')});e.classList.add('sel');s=+e.getAttribute('data-s')}e.onclick=f;e.onkeydown=function(ev){if(ev.key==='Enter'||ev.key===' ')f()}});
+  document.getElementById('ind').onclick=scelta;
+  function ok(){var n=pulisci(document.getElementById('nm').value),c=pulisci(document.getElementById('cg').value),er=document.getElementById('err');
+    if(!n||!c){er.textContent='Scrivi nome e cognome';return}
+    var id=(n+'-'+c).toLowerCase().replace(/[^a-z0-9àèéìòù]+/g,'-')+'-'+SEGNI[s][0],U=utenti();
+    if(!U.some(function(u){return u.id===id})){U.push({id:id,nome:n,cognome:c,segno:s});sv('ej-utenti',JSON.stringify(U))}
+    sv('ej-attivo',id);home()}
+  document.getElementById('ok').onclick=ok;document.getElementById('cg').onkeydown=function(ev){if(ev.key==='Enter')ok()};document.getElementById('nm').focus()}
+function home(){
+  var u=attivo();if(!u)return scelta();
+  document.getElementById('app').innerHTML='';var H=document.getElementById('home');H.hidden=false;
+  document.getElementById('barra').innerHTML='<div class="btn" id="chi">'+svg(u.segno,44)+esc(u.nome)+' '+esc(u.cognome)+'</div><div class="btn" id="cambia" tabindex="0">Cambia</div><div class="btn rosso" id="tutto" tabindex="0">Cancella tutto</div>';
+  document.getElementById('cambia').onclick=function(){try{localStorage.removeItem('ej-attivo')}catch(e){}scelta()};
+  document.getElementById('tutto').onclick=function(){conferma('Cancello tutto di '+esc(u.nome)+'?',function(){cancella(Object.keys(GIOCHI),u.id);home()})};
+  [].forEach.call(H.querySelectorAll('a.tile'),function(t){var g=t.getAttribute('data-g');[].forEach.call(t.querySelectorAll('.badge,.dc'),function(x){x.remove()});
+    if(haDati(g,u.id)){var b=document.createElement('span');b.className='badge';b.textContent='Continua';t.appendChild(b);
+      var d=document.createElement('span');d.className='dc';d.setAttribute('role','button');d.tabIndex=0;d.textContent='Da capo';
+      d.onclick=function(ev){ev.preventDefault();ev.stopPropagation();conferma('Cancello questo gioco?',function(){cancella([g],u.id);home()})};t.appendChild(d)}})}
+home();
+</script>
 </body></html>
