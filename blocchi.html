@@ -5,7 +5,7 @@
 *{box-sizing:border-box;margin:0}
 body{min-height:100vh;background:#2C2C2C;font-family:"Segoe UI",system-ui,sans-serif;color:#F4F5E4;padding:4vh 4vw;display:flex;flex-direction:column;align-items:center}
 h1{color:#FFC300;font-size:clamp(28px,4vw,46px);font-weight:900;margin-bottom:1vh;text-align:center}
-.sotto{font-size:20px;margin-bottom:4vh;text-align:center;color:#F4F5E4}
+.sotto{font-size:20px;margin-bottom:4vh;text-align:center}
 a.indietro{display:inline-block;margin-bottom:3vh;padding:10px 24px;background:#F4F5E4;border:5px solid #FFC300;border-radius:20px;font:900 22px "Segoe UI";color:#2C2C2C;text-decoration:none;box-shadow:0 6px 0 #000}
 h2{font-size:26px;font-weight:900;color:#FFC300;margin:3vh 0 2vh;width:100%;max-width:1100px}
 .griglia{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;width:100%;max-width:1100px}
@@ -14,44 +14,66 @@ h2{font-size:26px;font-weight:900;color:#FFC300;margin:3vh 0 2vh;width:100%;max-
 .ico svg{width:100%;height:100%;display:block}
 .nome{font-size:24px;font-weight:900;line-height:1.1}
 .cosa{font-size:18px;font-weight:700;margin-top:6px;line-height:1.25}
-.muov{background:#4C97FF}.att{background:#FFAB19}.azi{background:#9966FF}.pen{background:#1aa59a}.ctrl{background:#ff9a2e}
-.presto{opacity:.8;border-style:dashed}
 .dove{font-size:15px;font-weight:700;margin-top:6px;color:#555}
+.mov{background:#4C97FF}.eve{background:#FFBF00}.ctr{background:#FFAB19}.asp{background:#9966FF}.sen{background:#5CB1D6}.suo{background:#CF63CF}.var{background:#FF8C1A}.mon{background:#0FBD8C}
+.presto{opacity:.85;border-style:dashed}
 </style></head><body>
 <a class="indietro" href="./">Indietro</a>
 <h1>Legenda dei blocchi</h1>
-<p class="sotto">Un blocco ha sempre lo stesso disegno. E fa sempre la stessa cosa.</p>
+<p class="sotto">Un blocco ha sempre lo stesso disegno e lo stesso colore. Come in Scratch.</p>
 
-<h2>Muovere</h2>
+<h2>Muovere (azzurro)</h2>
 <div class="griglia">
- <div class="blocco"><div class="ico muov"><svg viewBox="0 0 100 100"><g fill="#fff"><ellipse cx="38" cy="62" rx="9" ry="13" transform="rotate(12 38 62)"/><ellipse cx="40" cy="42" rx="7" ry="8" transform="rotate(12 40 42)"/><ellipse cx="58" cy="48" rx="9" ry="13" transform="rotate(12 58 48)"/><ellipse cx="60" cy="28" rx="7" ry="8" transform="rotate(12 60 28)"/></g><path d="M72 22L86 32L72 42" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-  <div><div class="nome">Passo</div><div class="cosa">Il robottino BIT fa un passo avanti.</div><div class="dove">Disegno: due piedini con una freccia.</div></div></div>
- <div class="blocco"><div class="ico muov"><svg viewBox="0 0 100 100"><path d="M26 58A26 26 0 1 1 74 58" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M80 44L82 66L62 60Z" fill="#fff"/></svg></div>
-  <div><div class="nome">Gira</div><div class="cosa">BIT si volta dall'altra parte.</div><div class="dove">Disegno: una freccia che gira.</div></div></div>
+ <div class="blocco"><div class="ico mov"><svg viewBox="0 0 100 100"><path d="M18 50H78M56 28L80 50L56 72" stroke="#fff" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div><div class="nome">Avanti</div><div class="cosa">BIT fa un passo avanti.</div><div class="dove">Una freccia che va avanti, come in ScratchJr e Code.org.</div></div></div>
+ <div class="blocco"><div class="ico mov"><svg viewBox="0 0 100 100"><path d="M26 58A26 26 0 1 1 74 58" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M80 44L82 66L62 60Z" fill="#fff"/></svg></div>
+  <div><div class="nome">Gira</div><div class="cosa">BIT si volta dall'altra parte.</div><div class="dove">Una freccia che gira.</div></div></div>
+ <div class="blocco"><div class="ico mov"><svg viewBox="0 0 100 100"><path d="M50 78V26M30 44L50 24L70 44" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div><div class="nome">Su, Giù, Destra, Sinistra</div><div class="cosa">Il carretto va in quella direzione.</div><div class="dove">Una freccia bianca.</div></div></div>
 </div>
 
-<h2>Aspettare e parlare</h2>
+<h2>Quando succede qualcosa (giallo)</h2>
 <div class="griglia">
- <div class="blocco"><div class="ico att"><svg viewBox="0 0 100 100"><g fill="#fff"><rect x="26" y="14" width="48" height="7"/><rect x="26" y="79" width="48" height="7"/><path d="M32 22L68 22L52 50L68 78L32 78L48 50Z"/></g><path d="M36 76L64 76L50 58Z" fill="#e07b00"/></svg></div>
-  <div><div class="nome">Aspetta</div><div class="cosa">BIT sta fermo per un momento.</div><div class="dove">Disegno: una clessidra.</div></div></div>
- <div class="blocco"><div class="ico azi"><svg viewBox="0 0 100 100"><path d="M22 24H78A8 8 0 0 1 86 32V58A8 8 0 0 1 78 66H50L34 82V66H22A8 8 0 0 1 14 58V32A8 8 0 0 1 22 24Z" fill="#fff"/><g fill="#9966FF"><circle cx="34" cy="45" r="5"/><circle cx="50" cy="45" r="5"/><circle cx="66" cy="45" r="5"/></g></svg></div>
-  <div><div class="nome">Dì</div><div class="cosa">BIT dice una cosa, e chi è vicino la sente.</div><div class="dove">Disegno: un fumetto.</div></div></div>
- <div class="blocco"><div class="ico pen"><svg viewBox="0 0 100 100"><g fill="#fff"><circle cx="40" cy="44" r="16"/><circle cx="60" cy="38" r="13"/><circle cx="28" cy="40" r="11"/><circle cx="56" cy="52" r="13"/><circle cx="30" cy="72" r="6"/><circle cx="20" cy="84" r="4"/></g></svg></div>
-  <div><div class="nome">Pensa</div><div class="cosa">BIT pensa, ma nessuno lo sente.</div><div class="dove">Disegno: una nuvoletta.</div></div></div>
+ <div class="blocco"><div class="ico eve"><svg viewBox="0 0 100 100"><path d="M16 62A34 42 0 0 1 84 62Z" fill="#2C2C2C"/><rect x="16" y="62" width="68" height="9" rx="4" fill="#2C2C2C"/><circle cx="50" cy="82" r="7" fill="#2C2C2C"/></svg></div>
+  <div><div class="nome">Quando…</div><div class="cosa">Quando succede una cosa, parte il programma.</div><div class="dove">Un cappello. Esempi: quando suona la campana, quando piove.</div></div></div>
 </div>
 
-<h2>Controllare</h2>
+<h2>Controllare (arancione)</h2>
 <div class="griglia">
- <div class="blocco"><div class="ico ctrl"><svg viewBox="0 0 100 100"><path d="M26 56A22 22 0 1 1 48 76" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M10 50L26 70L38 48Z" fill="#fff"/><g fill="#fff"><circle cx="58" cy="28" r="5"/><circle cx="72" cy="28" r="5"/><circle cx="86" cy="28" r="5"/></g></svg></div>
-  <div><div class="nome">Ripeti</div><div class="cosa">Ripete cinque volte tutto quello che c'è dentro.</div><div class="dove">Disegno: una freccia che gira e cinque pallini.</div></div></div>
- <div class="blocco"><div class="ico ctrl"><svg viewBox="0 0 100 100"><path d="M50 50C50 32 30 32 30 50C30 68 50 68 50 50C50 32 70 32 70 50C70 68 50 68 50 50Z" stroke="#fff" stroke-width="9" fill="none" stroke-linejoin="round"/></svg></div>
-  <div><div class="nome">Per sempre</div><div class="cosa">Ripete tutto quello che c'è dentro, senza mai fermarsi.</div><div class="dove">Disegno: il segno dell'infinito.</div></div></div>
- <div class="blocco"><div class="ico ctrl"><svg viewBox="0 0 100 100"><rect x="18" y="26" width="26" height="48" fill="#c9744a" stroke="#fff" stroke-width="4"/><rect x="56" y="26" width="26" height="48" fill="#7aa7ff" stroke="#fff" stroke-width="4"/><path d="M46 50H54" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg></div>
-  <div><div class="nome">Se… altrimenti</div><div class="cosa">Se c'è il muro fa la prima cosa, altrimenti fa la seconda.</div><div class="dove">Disegno: due scatole, una per il muro e una per l'altrimenti.</div></div></div>
+ <div class="blocco"><div class="ico ctr"><svg viewBox="0 0 100 100"><g fill="#fff"><rect x="26" y="14" width="48" height="7"/><rect x="26" y="79" width="48" height="7"/><path d="M32 22L68 22L52 50L68 78L32 78L48 50Z"/></g><path d="M36 76L64 76L50 58Z" fill="#FFAB19"/></svg></div>
+  <div><div class="nome">Aspetta</div><div class="cosa">BIT sta fermo per un momento.</div><div class="dove">Una clessidra.</div></div></div>
+ <div class="blocco"><div class="ico ctr"><svg viewBox="0 0 100 100"><path d="M18 54A24 24 0 1 1 42 78" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M2 48L18 68L30 46Z" fill="#fff"/><rect x="58" y="34" width="32" height="32" rx="8" fill="#fff"/><text x="74" y="59" text-anchor="middle" font-family="Segoe UI,Arial" font-weight="900" font-size="26" fill="#FFAB19">5</text></svg></div>
+  <div><div class="nome">Ripeti</div><div class="cosa">Ripete cinque volte tutto quello che c'è dentro.</div><div class="dove">Una freccia che gira e il numero.</div></div></div>
+ <div class="blocco"><div class="ico ctr"><svg viewBox="0 0 100 100"><path d="M50 50C50 32 30 32 30 50C30 68 50 68 50 50C50 32 70 32 70 50C70 68 50 68 50 50Z" stroke="#fff" stroke-width="9" fill="none" stroke-linejoin="round"/></svg></div>
+  <div><div class="nome">Per sempre</div><div class="cosa">Ripete tutto quello che c'è dentro, senza mai fermarsi.</div><div class="dove">Il segno dell'infinito.</div></div></div>
+ <div class="blocco"><div class="ico ctr"><svg viewBox="0 0 100 100"><path d="M14 16H86V38H40V50H86V72H40V84H14Z" fill="#fff"/><text x="28" y="33" font-family="Segoe UI,Arial" font-weight="900" font-size="14" fill="#FFAB19">se</text><text x="20" y="68" font-family="Segoe UI,Arial" font-weight="900" font-size="9" fill="#FFAB19">altrimenti</text></svg></div>
+  <div><div class="nome">Se… altrimenti</div><div class="cosa">Se c'è il muro fa la prima cosa, altrimenti fa la seconda.</div><div class="dove">Un blocco a C con due bracci, come in Scratch.</div></div></div>
+ <div class="blocco"><div class="ico ctr"><svg viewBox="0 0 100 100"><path d="M18 54A22 22 0 1 1 40 76" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M2 48L18 68L30 46Z" fill="#fff"/><path d="M52 50L60 36H80L88 50L80 64H60Z" fill="#5CB1D6" stroke="#fff" stroke-width="4"/><ellipse cx="70" cy="50" rx="10" ry="6" fill="#fff"/><circle cx="70" cy="50" r="3" fill="#5CB1D6"/></svg></div>
+  <div><div class="nome">Ripeti finché</div><div class="cosa">Ripete finché BIT vede la cosa che cerca.</div><div class="dove">Una freccia che gira e un occhio nell'esagono azzurro.</div></div></div>
+</div>
+
+<h2>Parlare e pensare (viola)</h2>
+<div class="griglia">
+ <div class="blocco"><div class="ico asp"><svg viewBox="0 0 100 100"><path d="M22 24H78A8 8 0 0 1 86 32V58A8 8 0 0 1 78 66H50L34 82V66H22A8 8 0 0 1 14 58V32A8 8 0 0 1 22 24Z" fill="#fff"/><g fill="#9966FF"><circle cx="34" cy="45" r="5"/><circle cx="50" cy="45" r="5"/><circle cx="66" cy="45" r="5"/></g></svg></div>
+  <div><div class="nome">Parla</div><div class="cosa">BIT parla ad alta voce, e chi è vicino lo sente.</div><div class="dove">Un fumetto.</div></div></div>
+ <div class="blocco"><div class="ico asp"><svg viewBox="0 0 100 100"><g fill="#fff"><circle cx="40" cy="44" r="16"/><circle cx="60" cy="38" r="13"/><circle cx="28" cy="40" r="11"/><circle cx="56" cy="52" r="13"/><circle cx="30" cy="72" r="6"/><circle cx="20" cy="84" r="4"/></g></svg></div>
+  <div><div class="nome">Pensa</div><div class="cosa">BIT pensa, ma nessuno lo sente.</div><div class="dove">Una nuvoletta.</div></div></div>
+</div>
+
+<h2>Guardare (azzurro chiaro)</h2>
+<div class="griglia">
+ <div class="blocco"><div class="ico sen"><svg viewBox="0 0 100 100"><path d="M10 50C26 26 74 26 90 50C74 74 26 74 10 50Z" fill="#fff"/><circle cx="50" cy="50" r="14" fill="#5CB1D6"/><circle cx="50" cy="50" r="6" fill="#fff"/></svg></div>
+  <div><div class="nome">Vedi…</div><div class="cosa">Guarda davanti a BIT: c'è il muro? C'è il cristallo?</div><div class="dove">Un occhio.</div></div></div>
+</div>
+
+<h2>Azioni del mondo (verde)</h2>
+<div class="griglia">
+ <div class="blocco"><div class="ico mon"><svg viewBox="0 0 100 100"><rect x="30" y="52" width="40" height="26" rx="4" fill="#fff"/><path d="M50 16L72 40H58V52H42V40H28Z" fill="#fff"/></svg></div>
+  <div><div class="nome">Prendi, posa, scava…</div><div class="cosa">BIT fa una cosa nel mondo, come prendere un mattone.</div><div class="dove">Un'icona bianca su verde.</div></div></div>
 </div>
 
 <h2>In arrivo</h2>
 <div class="griglia">
- <div class="blocco presto"><div><div class="nome">Altri 8 blocchi</div><div class="cosa">Quando clicco, ripeti finché, ricorda un numero, suona, mostra, nascondi. Nomi e frasi sono in preparazione.</div></div></div>
+ <div class="blocco presto"><div><div class="nome">Suona (rosa) e Ricorda un numero (arancio scuro)</div><div class="cosa">Nomi e frasi sono in preparazione.</div></div></div>
 </div>
 </body></html>
