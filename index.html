@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Giochi Computer Junior</title>
+<title>Attività Computer Junior</title>
 <style>
 /* menu a griglia come GCompris (progetto, pagina 1): un solo link, un riquadro grande per gioco, colore della materia */
 *{box-sizing:border-box;margin:0}
@@ -55,7 +55,7 @@ a.tile.spento:not(.apribile){cursor:default;transform:none}
 .nm{line-height:1.35;min-height:calc(4.05em + 28px)}
 .dc{top:10px;bottom:auto}
 </style><script src="ej.js"></script></head><body>
-<h1>Giochi Computer Junior</h1>
+<h1>Attività Computer Junior</h1>
 <div id="app"></div>
 <div id="home" hidden><div class="barra" id="barra"></div>
 <div class="menu">
@@ -136,7 +136,7 @@ function home(){
   [].forEach.call(H.querySelectorAll('a.tile'),function(t){var g=t.getAttribute('data-g');[].forEach.call(t.querySelectorAll('.badge,.dc'),function(x){x.remove()});
     if(haDati(g,u.id)){var b=document.createElement('span');b.className='badge';b.textContent='Continua';t.appendChild(b);
       var d=document.createElement('span');d.className='dc';d.setAttribute('role','button');d.tabIndex=0;d.textContent='Da capo';
-      d.onclick=function(ev){ev.preventDefault();ev.stopPropagation();conferma('Cancello questo gioco?',function(){cancella([g],u.id);home()})};t.appendChild(d)}})
+      d.onclick=function(ev){ev.preventDefault();ev.stopPropagation();conferma('Cancello questa attività?',function(){cancella([g],u.id);home()})};t.appendChild(d)}})
   interruttori()}
 
 /* ---------- spenti = grigi; col lucchetto aperto si accendono e si spengono ---------- */
