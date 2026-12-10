@@ -20,7 +20,7 @@ a.tile:active{transform:translateY(2px)}
 /* account unico (Valerio 8/12/2026): solo nome e cognome, salvato sul computer */
 .barra{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:3vh}
 .btn{display:flex;align-items:center;gap:12px;padding:10px 24px;background:#F4F5E4;border:5px solid #FFC300;border-radius:20px;font:900 24px "Segoe UI";color:#2C2C2C;cursor:pointer;box-shadow:0 6px 0 #000}
-.btn.giallo{background:#FFC300}.btn.rosso{background:#E5484D;color:#fff;border-color:#E5484D}
+.btn[hidden]{display:none}.btn.giallo{background:#FFC300}.btn.rosso{background:#E5484D;color:#fff;border-color:#E5484D}
 .btn:active{transform:translateY(3px)}
 .vela{display:flex;flex-wrap:wrap;gap:3vw;justify-content:center;max-width:1200px}
 .bimbo{width:240px;min-height:230px;background:#F4F5E4;border:6px solid #FFC300;border-radius:22px;box-shadow:0 8px 0 #000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;cursor:pointer;font:900 26px "Segoe UI";color:#2C2C2C;text-align:center}
@@ -37,16 +37,24 @@ a.tile{position:relative}
 .cella{display:flex;flex-direction:column;gap:12px}
 a.leg{align-self:center;font:800 17px "Segoe UI";color:#F4F5E4;text-decoration:underline;padding:4px 10px}
 a.leg:hover,a.leg:focus-visible{color:#FFC300;outline:none}
-.dc{position:absolute;left:10px;bottom:62px;z-index:2;background:#F4F5E4;border:4px solid #2C2C2C;border-radius:14px;padding:4px 14px;font:900 17px "Segoe UI";color:#2C2C2C;cursor:pointer}
+.dc{position:absolute;left:10px;top:10px;z-index:2;background:#F4F5E4;border:4px solid #2C2C2C;border-radius:14px;padding:4px 14px;font:900 17px "Segoe UI";color:#2C2C2C;cursor:pointer}
 .vel{position:fixed;inset:0;background:rgba(44,44,44,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;z-index:20}
 .vel .q{font:900 48px "Segoe UI";color:#FFC300;text-align:center;max-width:900px}
 .vel .bb{display:flex;gap:50px}.vel .bb .btn{font-size:56px;padding:18px 60px}
 .err{color:#FF9AA0;font:800 24px "Segoe UI";min-height:30px}
+/* gioco spento: grigio per tutti, apribile solo col lucchetto aperto (Valerio 10/12/2026) */
+a.tile.spento{filter:grayscale(1);opacity:.5}
+a.tile.spento:not(.apribile){cursor:default;transform:none}
+.int{align-self:center;padding:6px 22px;border:4px solid #F4F5E4;border-radius:14px;font:900 19px "Segoe UI";cursor:pointer;background:#2e9e5b;color:#fff}
+.int.off{background:#6b6b6b}
+.maestro{margin-top:5vh;display:flex;align-items:center;gap:8px;background:none;border:3px solid #6E7C6D;border-radius:14px;padding:8px 18px;font:800 18px "Segoe UI";color:#F4F5E4;cursor:pointer}
+.maestro[hidden]{display:none}.attesa{font:900 34px "Segoe UI";color:#F4F5E4}
+.vel input{padding:12px 18px;font:700 30px "Segoe UI";border:6px solid #FFC300;border-radius:18px;background:#F4F5E4;color:#2C2C2C;width:min(420px,80vw)}
 /* schede tutte uguali: spazio fisso per 3 righe di titolo (Valerio 10/12/2026) */
 .im{overflow:hidden;flex:none}
 .nm{line-height:1.35;min-height:calc(4.05em + 28px)}
 .dc{top:10px;bottom:auto}
-</style></head><body>
+</style><script src="ej.js"></script></head><body>
 <h1>Giochi Computer Junior</h1>
 <div id="app"></div>
 <div id="home" hidden><div class="barra" id="barra"></div>
@@ -74,16 +82,36 @@ function svg(i,s){return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 60 60">
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function pulisci(t){return t.replace(/\s+/g,' ').trim().replace(/(^|[\s'-])(\S)/g,function(m,a,b){return a+b.toUpperCase()}).replace(/(\S)(\S*)/g,function(m,a,b){return a+b.toLowerCase()}).replace(/(^|[\s'-])(\S)/g,function(m,a,b){return a+b.toUpperCase()})}
 function haDati(g,id){return GIOCHI[g].some(function(k){var v=ls(k+'@'+id);return v&&v!=='[]'&&v!=='null'})}
-function cancella(gs,id){gs.forEach(function(g){GIOCHI[g].forEach(function(k){try{localStorage.removeItem(k+'@'+id)}catch(e){}})})}
+function cancella(gs,id){var tutte=Object.keys(localStorage);gs.forEach(function(g){var p=EJ.prefissi[g];if(!p)return;tutte.forEach(function(k){if(k.indexOf(p)===0&&k.slice(-id.length-1)==='@'+id){try{localStorage.removeItem(k)}catch(e){}}})})}
+function admin(){try{return !!sessionStorage.getItem('ej-admin')}catch(e){return false}}
+/* il bambino è il suo nome e cognome: scritti uguali (anche senza accenti o maiuscole) su qualsiasi computer */
+function chiave(n,c){return (n+' '+c).normalize('NFD').replace(/[\u0300-\u036f'’]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}
+/* chi era nato con la vecchia sigla (nome-cognome-segno) passa a nome e cognome, con tutte le sue cose */
+function sistema(){
+  var U=utenti(),cambiati=0;
+  U.forEach(function(u){u.segnoNome=SEGNI[u.segno][0];var nuovo=chiave(u.nome,u.cognome),vecchio=u.id;if(!nuovo||nuovo===vecchio)return;cambiati=1;
+    var t=EJ.json('ej-t@'+vecchio,{}),tn=EJ.json('ej-t@'+nuovo,{}),d=EJ.json('ej-d@'+nuovo,{});
+    Object.keys(localStorage).forEach(function(k){if(k.indexOf('ej-')===0||k.slice(-vecchio.length-1)!=='@'+vecchio)return;
+      var nome=k.slice(0,-vecchio.length-1),v=ls(k);EJ.raw.del(k);EJ.raw.set(nome+'@'+nuovo,v);tn[nome]=t[nome]||1;d[nome]=1});
+    EJ.raw.set('ej-t@'+nuovo,JSON.stringify(tn));EJ.raw.set('ej-d@'+nuovo,JSON.stringify(d));
+    if(ls('ej-attivo')===vecchio)sv('ej-attivo',nuovo);u.id=nuovo});
+  U=U.filter(function(u,i){return U.map(function(x){return x.id}).indexOf(u.id)===i});
+  sv('ej-utenti',JSON.stringify(U));return cambiati}
+/* entrando si prendono dall'archivio le cose fatte altrove (anche il segno scelto la prima volta) */
+function entra(id){sv('ej-attivo',id);var A=document.getElementById('app');document.getElementById('home').hidden=true;A.innerHTML='<div class="attesa">Un momento…</div>';
+  EJ.scarica(id).then(function(x){if(x){var U=utenti();U.forEach(function(u){if(u.id!==id)return;
+      SEGNI.forEach(function(g,n){if(g[0]===x.segno){u.segno=n;u.segnoNome=g[0]}})});sv('ej-utenti',JSON.stringify(U));
+      if(!x.nome){var u=attivo();EJ.chiama({a:'salva',id:id,nome:u.nome,cognome:u.cognome,segno:u.segnoNome,dati:{}}).catch(function(){})}}
+    home()})}
 function conferma(domanda,ok){var v=document.createElement('div');v.className='vel';v.setAttribute('role','alertdialog');v.innerHTML='<div class="q">'+domanda+'</div><div class="bb"><div class="btn giallo" tabindex="0" id="no">NO</div><div class="btn rosso" tabindex="0" id="si">SÌ</div></div>';document.body.appendChild(v);
   function a(id,f){var e=v.querySelector(id);e.onclick=f;e.onkeydown=function(ev){if(ev.key==='Enter'||ev.key===' ')f()}}
   a('#no',function(){v.remove()});a('#si',function(){v.remove();ok()});v.querySelector('#no').focus()}
 function scelta(){
   document.getElementById('home').hidden=true;var A=document.getElementById('app'),U=utenti();
   var h='<div class="vela">';U.forEach(function(u,i){h+='<div class="bimbo" tabindex="0" data-i="'+i+'">'+svg(u.segno,90)+esc(u.nome)+' '+esc(u.cognome)+'</div>'});
-  h+='<div class="bimbo nuovo" tabindex="0" id="nuovo"><svg width="90" height="90" viewBox="0 0 60 60"><path d="M30 8V52M8 30H52" stroke="#2C2C2C" stroke-width="9" stroke-linecap="round"/></svg>Nuovo</div></div>';
+  h+='<div class="bimbo nuovo" tabindex="0" id="nuovo"><svg width="90" height="90" viewBox="0 0 60 60"><path d="M30 8V52M8 30H52" stroke="#2C2C2C" stroke-width="9" stroke-linecap="round"/></svg>Scrivi il tuo nome</div></div>';
   A.innerHTML=h;
-  [].forEach.call(A.querySelectorAll('[data-i]'),function(e){function f(){sv('ej-attivo',U[+e.getAttribute('data-i')].id);home()}e.onclick=f;e.onkeydown=function(ev){if(ev.key==='Enter')f()}});
+  [].forEach.call(A.querySelectorAll('[data-i]'),function(e){function f(){entra(U[+e.getAttribute('data-i')].id)}e.onclick=f;e.onkeydown=function(ev){if(ev.key==='Enter')f()}});
   var n=document.getElementById('nuovo');n.onclick=nuovo;n.onkeydown=function(ev){if(ev.key==='Enter')nuovo()};
 }
 function nuovo(){
@@ -93,10 +121,11 @@ function nuovo(){
   [].forEach.call(A.querySelectorAll('.segno'),function(e){function f(){[].forEach.call(A.querySelectorAll('.segno'),function(x){x.classList.remove('sel')});e.classList.add('sel');s=+e.getAttribute('data-s')}e.onclick=f;e.onkeydown=function(ev){if(ev.key==='Enter'||ev.key===' ')f()}});
   document.getElementById('ind').onclick=scelta;
   function ok(){var n=pulisci(document.getElementById('nm').value),c=pulisci(document.getElementById('cg').value),er=document.getElementById('err');
-    if(!n||!c){er.textContent='Scrivi nome e cognome';return}
-    var id=(n+'-'+c).toLowerCase().replace(/[^a-z0-9àèéìòù]+/g,'-')+'-'+SEGNI[s][0],U=utenti();
-    if(!U.some(function(u){return u.id===id})){U.push({id:id,nome:n,cognome:c,segno:s});sv('ej-utenti',JSON.stringify(U))}
-    sv('ej-attivo',id);home()}
+    var id=chiave(n,c);
+    if(!n||!c||!id){er.textContent='Scrivi nome e cognome';return}
+    var U=utenti();
+    if(!U.some(function(u){return u.id===id})){U.push({id:id,nome:n,cognome:c,segno:s,segnoNome:SEGNI[s][0]});sv('ej-utenti',JSON.stringify(U))}
+    entra(id)}
   document.getElementById('ok').onclick=ok;document.getElementById('cg').onkeydown=function(ev){if(ev.key==='Enter')ok()};document.getElementById('nm').focus()}
 function home(){
   var u=attivo();if(!u)return scelta();
@@ -107,7 +136,38 @@ function home(){
   [].forEach.call(H.querySelectorAll('a.tile'),function(t){var g=t.getAttribute('data-g');[].forEach.call(t.querySelectorAll('.badge,.dc'),function(x){x.remove()});
     if(haDati(g,u.id)){var b=document.createElement('span');b.className='badge';b.textContent='Continua';t.appendChild(b);
       var d=document.createElement('span');d.className='dc';d.setAttribute('role','button');d.tabIndex=0;d.textContent='Da capo';
-      d.onclick=function(ev){ev.preventDefault();ev.stopPropagation();conferma('Cancello questo gioco?',function(){cancella([g],u.id);home()})};t.appendChild(d)}})}
-home();
+      d.onclick=function(ev){ev.preventDefault();ev.stopPropagation();conferma('Cancello questo gioco?',function(){cancella([g],u.id);home()})};t.appendChild(d)}})
+  interruttori()}
+
+/* ---------- spenti = grigi; col lucchetto aperto si accendono e si spengono ---------- */
+function interruttori(){
+  var spenti=EJ.json('ej-spenti',[]),tutto=document.getElementById('tutto');
+  /* «Cancella tutto» toglie il bambino ovunque: con l'archivio acceso solo col lucchetto aperto */
+  if(tutto)tutto.hidden=EJ.archivio&&!admin();
+  [].forEach.call(document.querySelectorAll('.cella'),function(c){var t=c.querySelector('a.tile'),g=t.getAttribute('data-g'),off=spenti.indexOf(g)>=0,b=c.querySelector('.int');
+    t.classList.toggle('spento',off);t.classList.toggle('apribile',off&&admin());t.setAttribute('aria-disabled',off&&!admin());
+    t.onclick=function(ev){if(off&&!admin())ev.preventDefault()};
+    if(b)b.remove();if(!admin())return;
+    b=document.createElement('button');b.type='button';b.className='int'+(off?' off':'');b.textContent=off?'Spento':'Acceso';
+    b.onclick=function(){EJ.chiama({a:'interruttore',gioco:g,acceso:off,codice:sessionStorage.getItem('ej-admin')}).then(function(x){sv('ej-spenti',JSON.stringify(x.spenti||[]));interruttori()}).catch(function(){alert('Non riesco a collegarmi')})};
+    c.insertBefore(b,t.nextSibling)})}
+
+/* ---------- lucchetto di Valerio: il suo codice apre gli interruttori (il primo scritto resta quello) ---------- */
+function chiedi(titolo,fai){
+  var v=document.createElement('div');v.className='vel';v.setAttribute('role','dialog');
+  v.innerHTML='<div class="q">'+titolo+'</div><input type="password" autocomplete="off" aria-label="'+titolo+'"><div class="err"></div><div class="bb"><div class="btn" tabindex="0" id="no">Indietro</div><div class="btn giallo" tabindex="0" id="si">Avanti</div></div>';
+  document.body.appendChild(v);var i=v.querySelector('input');
+  function ok(){fai(i.value).then(function(){v.remove()}).catch(function(e){v.querySelector('.err').textContent=e===401?'Codice sbagliato (almeno 4 caratteri)':'Non riesco a collegarmi'})}
+  v.querySelector('#no').onclick=function(){v.remove()};v.querySelector('#si').onclick=ok;i.onkeydown=function(ev){if(ev.key==='Enter')ok()};i.focus()}
+function apri(codice){return EJ.chiama({a:'admin',codice:codice}).then(function(){sessionStorage.setItem('ej-admin',codice);maestroTesto();interruttori()})}
+var M=document.createElement('button');M.type='button';M.className='maestro';M.hidden=true;document.body.appendChild(M);
+function maestroTesto(){M.innerHTML='<svg width="22" height="22" viewBox="0 0 60 60" aria-hidden="true"><rect x="12" y="27" width="36" height="28" rx="5" fill="#FFC300"/><path d="M19 27V18a11 11 0 0 1 22 0v9" fill="none" stroke="#F4F5E4" stroke-width="6"/></svg>'+(admin()?'Chiudi il lucchetto':'Maestro')}
+M.onclick=function(){
+  if(admin()){sessionStorage.removeItem('ej-admin');maestroTesto();interruttori();return}
+  chiedi('Il tuo codice',apri)};
+maestroTesto();
+sistema();home();interruttori();
+/* il lucchetto compare solo se l'archivio risponde; quello che non era ancora partito parte adesso */
+EJ.chiama({a:'stato'}).then(function(x){M.hidden=false;sv('ej-spenti',JSON.stringify(x.spenti||[]));interruttori();utenti().forEach(function(u){EJ.invia(u.id)})}).catch(function(){});
 </script>
 </body></html>
