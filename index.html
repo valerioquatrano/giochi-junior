@@ -55,12 +55,13 @@ a.leg:hover,a.leg:focus-visible{color:#FFC300;outline:none}
   <div class="cella"><a class="tile" data-g="robot" href="https://valerioquatrano.github.io/laboratorio-dei-robot/"><div class="im"><img src="img/robot.jpg" alt=""></div><div class="nm">Il laboratorio dei robot <span class="tag cod">coding</span></div></a><a class="leg" href="blocchi.html">Cosa significano i blocchi</a></div>
   <div class="cella"><a class="tile" data-g="gara" href="https://valerioquatrano.github.io/la-gara-pazza/"><div class="im"><img src="img/gara.jpg" alt=""></div><div class="nm">La gara pazza <span class="tag mat">logica</span></div></a></div>
   <div class="cella"><a class="tile" data-g="catapulta" href="https://valerioquatrano.github.io/catapulte-matte/"><div class="im"><img src="img/catapulta.jpg" alt=""></div><div class="nm">Catapulte matte <span class="tag sci">scienze</span></div></a></div>
+  <div class="cella"><a class="tile" data-g="storia" href="https://valerioquatrano.github.io/la-storia-incacchiata/"><div class="im"><img src="img/storia.jpg" alt=""></div><div class="nm">La storia incacchiata <span class="tag mat">logica</span></div></a></div>
 </div>
 </div>
 <script>
 /* Account unico: nome e cognome, nessuna email. Dati sul computer (localStorage, stessa origine di tutti i giochi). */
 var SEGNI=[['cerchio','#C62828','<circle cx="30" cy="30" r="24" fill="#C62828"/>'],['triangolo','#1565C0','<path d="M30 6L54 52H6Z" fill="#1565C0"/>'],['quadrato','#2E7D32','<rect x="8" y="8" width="44" height="44" rx="4" fill="#2E7D32"/>'],['rombo','#6A1B9A','<path d="M30 4L56 30L30 56L4 30Z" fill="#6A1B9A"/>'],['stella','#E65100','<path d="M30 4L37 22L56 23L41 35L46 54L30 44L14 54L19 35L4 23L23 22Z" fill="#E65100"/>'],['mezzaluna','#00695C','<path d="M40 6A26 26 0 1 0 40 54A20 20 0 1 1 40 6Z" fill="#00695C"/>']];
-var GIOCHI={battaglia:['bn-partita','bn-fatti'],ponti:['ponti-fatti'],computer:['computer-fatti'],pixelart:[],citta:[],robot:['robot-fatti'],gara:['gara-pazza-liv'],catapulta:[]};
+var GIOCHI={battaglia:['bn-partita','bn-fatti'],ponti:['ponti-fatti'],computer:['computer-fatti'],pixelart:[],citta:[],robot:['robot-fatti'],gara:['gara-pazza-liv'],catapulta:[],storia:[]};
 function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function sv(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function utenti(){try{return JSON.parse(ls('ej-utenti')||'[]')}catch(e){return[]}}
