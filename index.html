@@ -90,12 +90,8 @@ function svg(i,s){return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 60 60">
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function pulisci(t){return t.replace(/\s+/g,' ').trim().replace(/(^|[\s'-])(\S)/g,function(m,a,b){return a+b.toUpperCase()}).replace(/(\S)(\S*)/g,function(m,a,b){return a+b.toLowerCase()}).replace(/(^|[\s'-])(\S)/g,function(m,a,b){return a+b.toUpperCase()})}
 function haDati(g,id){return GIOCHI[g].some(function(k){var v=ls(k+'@'+id);return v&&v!=='[]'&&v!=='null'})}
-/* attività finita: quelle che salvano i livelli lo dicono da sole, le altre scrivono <nome>-finita */
-function elenco(k,id){try{return JSON.parse(ls(k+'@'+id)||'[]')}catch(e){return[]}}
-var TUTTI={battaglia:['bn-fatti',4],computer:['computer-fatti',10],ponti:['ponti-fatti',24]};
-function finita(g,id){if(ls(g+'-finita@'+id))return true;
-  if(g==='robot')return +ls('robot-fatti@'+id)>=20;
-  var x=TUTTI[g];return !!x&&elenco(x[0],id).length>=x[1]}
+/* attività finita: la regola è in ej.js, la usa anche l'annuncio a fine gioco */
+var finita=EJ.finita;
 /* il badge guadagnato resta anche dopo «Da capo»: se ne va solo con «Cancella tutto» */
 function cancella(gs,id,tutto){var tutte=Object.keys(localStorage);gs.forEach(function(g){var p=EJ.prefissi[g];if(!p)return;
   if(!tutto&&finita(g,id))sv(g+'-finita@'+id,'1');
