@@ -94,6 +94,12 @@
     return chiama({ a: 'stato' }).then(function (x) { raw.set('ej-spenti', JSON.stringify(x.spenti || [])); controlla() }).catch(function () {});
   }
   controlla(); if (QUI) stato();
+  /* «Da capo» nel menu: un'attività rimasta aperta (altra scheda o tasto Indietro) si ricarica invece di riscrivere il vecchio (Valerio 10/12/2026) */
+  if (QUI && A) {
+    var DACAPO = 'ej-daccapo-' + QUI + '@' + A, visto = raw.get(DACAPO);
+    var ricontrolla = function () { if (raw.get(DACAPO) !== visto) location.reload() };
+    addEventListener('storage', ricontrolla); addEventListener('pageshow', ricontrolla);
+  }
 
   /* ---------- badge: quando un'attività è finita (una regola sola, la usa anche il menu) ---------- */
   var TUTTI = { battaglia: ['bn-fatti', 4], computer: ['computer-fatti', 10], ponti: ['ponti-fatti', 24] };

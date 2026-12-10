@@ -89,13 +89,21 @@ function attivo(){var id=ls('ej-attivo');return utenti().filter(function(u){retu
 function svg(i,s){return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 60 60">'+SEGNI[i][2]+'</svg>'}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function pulisci(t){return t.replace(/\s+/g,' ').trim().replace(/(^|[\s'-])(\S)/g,function(m,a,b){return a+b.toUpperCase()}).replace(/(\S)(\S*)/g,function(m,a,b){return a+b.toLowerCase()}).replace(/(^|[\s'-])(\S)/g,function(m,a,b){return a+b.toUpperCase()})}
-function haDati(g,id){return GIOCHI[g].some(function(k){var v=ls(k+'@'+id);return v&&v!=='[]'&&v!=='null'})}
+/* «ha salvato qualcosa» = qualunque chiave del gioco di questo bambino, non un elenco scritto a mano (la Città restava senza «Da capo»); volume, badge e contatori non contano */
+var NON_CONTA=/(-finita|-vol|-volume|-muto|-sfilata|-pirati-turno|-pirata-ultimo)$/;
+function haDati(g,id){var p=EJ.prefissi[g],fine='@'+id;return !!p&&Object.keys(localStorage).some(function(k){
+  if(k.indexOf(p)!==0||k.slice(-fine.length)!==fine||NON_CONTA.test(k.slice(0,-fine.length)))return false;var v=ls(k);return v&&v!=='[]'&&v!=='null'})}
 /* attività finita: la regola è in ej.js, la usa anche l'annuncio a fine gioco */
 var finita=EJ.finita;
 /* il badge guadagnato resta anche dopo «Da capo»: se ne va solo con «Cancella tutto» */
-function cancella(gs,id,tutto){var tutte=Object.keys(localStorage);gs.forEach(function(g){var p=EJ.prefissi[g];if(!p)return;
-  if(!tutto&&finita(g,id))sv(g+'-finita@'+id,'1');
-  tutte.forEach(function(k){if(!tutto&&k===g+'-finita@'+id)return;if(k.indexOf(p)===0&&k.slice(-id.length-1)==='@'+id){try{localStorage.removeItem(k)}catch(e){}}})})}
+function cancella(gs,id,tutto){var tutte=Object.keys(localStorage);
+  /* anche ciò che sta solo nell'archivio va segnato come cancellato, altrimenti torna al prossimo accesso */
+  Object.keys(EJ.json('ej-t@'+id,{})).forEach(function(n){if(tutte.indexOf(n+'@'+id)<0)tutte.push(n+'@'+id)});
+  gs.forEach(function(g){var p=EJ.prefissi[g];if(!p)return;
+    if(!tutto&&finita(g,id))sv(g+'-finita@'+id,'1');
+    tutte.forEach(function(k){if(!tutto&&k===g+'-finita@'+id)return;if(k.indexOf(p)===0&&k.slice(-id.length-1)==='@'+id){try{localStorage.removeItem(k)}catch(e){}EJ.segna(k)}});
+    EJ.raw.set('ej-daccapo-'+g+'@'+id,String(Date.now()))}); /* un gioco rimasto aperto si ricarica (ej.js) */
+  EJ.invia(id)}
 function bacheca(){
   var u=attivo();if(!u)return scelta();
   document.getElementById('home').hidden=true;var A=document.getElementById('app');
@@ -165,7 +173,8 @@ function home(){
   [].forEach.call(H.querySelectorAll('a.tile'),function(t){var g=t.getAttribute('data-g');[].forEach.call(t.querySelectorAll('.badge,.dc'),function(x){x.remove()});
     if(haDati(g,u.id)){var b=document.createElement('span');b.className='badge';b.textContent='Continua';t.appendChild(b);
       var d=document.createElement('span');d.className='dc';d.setAttribute('role','button');d.tabIndex=0;d.textContent='Da capo';
-      d.onclick=function(ev){ev.preventDefault();ev.stopPropagation();conferma('Cancello questa attività?',function(){cancella([g],u.id);home()})};t.appendChild(d)}})
+      d.onclick=function(ev){ev.preventDefault();ev.stopPropagation();conferma('Cancello questa attività?',function(){
+        var a=attivo();if(a&&a.nome===u.nome&&a.cognome===u.cognome)cancella([g],a.id);home()})};t.appendChild(d)}})
   interruttori()}
 
 /* ---------- spenti = grigi; col lucchetto aperto si accendono e si spengono ---------- */
@@ -196,6 +205,9 @@ M.onclick=function(){
   chiedi('Il tuo codice',apri)};
 maestroTesto();
 sistema();home();interruttori();
+/* la schermata non resta mai vecchia: si ridisegna tornando indietro o se un'altra scheda cambia qualcosa (Valerio 10/12/2026: «non mi fa tornare da capo») */
+function rinfresca(){if(!document.getElementById('home').hidden&&!document.querySelector('.vel'))home()}
+addEventListener('pageshow',function(e){if(e.persisted)rinfresca()});addEventListener('storage',rinfresca);
 /* il lucchetto compare solo se l'archivio risponde; quello che non era ancora partito parte adesso */
 EJ.chiama({a:'stato'}).then(function(x){M.hidden=false;sv('ej-spenti',JSON.stringify(x.spenti||[]));interruttori();utenti().forEach(function(u){EJ.invia(u.id)})}).catch(function(){});
 </script>
