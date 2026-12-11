@@ -142,7 +142,7 @@ function sistema(){
   U=U.filter(function(u,i){return U.map(function(x){return x.id}).indexOf(u.id)===i});
   sv('ej-utenti',JSON.stringify(U));return cambiati}
 /* entrando si prendono dall'archivio le cose fatte altrove (anche il segno scelto la prima volta) */
-function entra(id){sv('ej-attivo',id);var A=document.getElementById('app');document.getElementById('home').hidden=true;A.innerHTML='<div class="attesa">Un momento…</div>';
+function entra(id){utenti().forEach(function(u){if(u.id!==id)EJ.invia(u.id)});sv('ej-utenti',JSON.stringify(utenti().filter(function(u){return u.id===id})));sv('ej-attivo',id);var A=document.getElementById('app');document.getElementById('home').hidden=true;A.innerHTML='<div class="attesa">Un momento…</div>';
   EJ.scarica(id).then(function(x){if(x){var U=utenti();U.forEach(function(u){if(u.id!==id)return;
       SEGNI.forEach(function(g,n){if(g[0]===x.segno){u.segno=n;u.segnoNome=g[0]}})});sv('ej-utenti',JSON.stringify(U));
       if(!x.nome){var u=attivo();EJ.chiama({a:'salva',id:id,nome:u.nome,cognome:u.cognome,segno:u.segnoNome,dati:{}}).catch(function(){})}}
@@ -168,8 +168,13 @@ function nuovo(){
     var id=chiave(n,c);
     if(!n||!c||!id){er.textContent='Scrivi nome e cognome';return}
     var U=utenti();
-    if(!U.some(function(u){return u.id===id})){U.push({id:id,nome:n,cognome:c,segno:s,segnoNome:SEGNI[s][0]});sv('ej-utenti',JSON.stringify(U))}
-    entra(id)}
+    if(U.some(function(u){return u.id===id}))return entra(id);
+    /* solo i nomi dell'elenco dell'insegnante entrano (Valerio 11/12/2026); senza archivio si resta su questo computer */
+    function dentro(){var V=utenti();V.push({id:id,nome:n,cognome:c,segno:s,segnoNome:SEGNI[s][0]});sv('ej-utenti',JSON.stringify(V));entra(id)}
+    if(!EJ.archivio)return dentro();
+    er.textContent='Un momento…';
+    EJ.chiama({a:'iscritto',id:id}).then(function(x){if(x.ok)dentro();else er.textContent='Non ti trovo. Chiama l\'insegnante.'})
+      .catch(function(){er.textContent='Non riesco a collegarmi. Chiama l\'insegnante.'})}
   document.getElementById('ok').onclick=ok;document.getElementById('cg').onkeydown=function(ev){if(ev.key==='Enter')ok()};document.getElementById('nm').focus()}
 function home(){
   var u=attivo();if(!u)return scelta();
@@ -212,7 +217,24 @@ function chiedi(titolo,fai){
   v.querySelector('#no').onclick=function(){v.remove()};v.querySelector('#si').onclick=ok;i.onkeydown=function(ev){if(ev.key==='Enter')ok()};i.focus()}
 function apri(codice){return EJ.chiama({a:'admin',codice:codice}).then(function(){sessionStorage.setItem('ej-admin',codice);maestroTesto();interruttori()})}
 var M=document.createElement('button');M.type='button';M.className='maestro';M.hidden=true;document.body.appendChild(M);
-function maestroTesto(){M.innerHTML='<svg width="22" height="22" viewBox="0 0 60 60" aria-hidden="true"><rect x="12" y="27" width="36" height="28" rx="5" fill="#FFC300"/><path d="M19 27V18a11 11 0 0 1 22 0v9" fill="none" stroke="#F4F5E4" stroke-width="6"/></svg>'+(admin()?'Chiudi il lucchetto':'Maestro')}
+function maestroTesto(){M.innerHTML='<svg width="22" height="22" viewBox="0 0 60 60" aria-hidden="true"><rect x="12" y="27" width="36" height="28" rx="5" fill="#FFC300"/><path d="M19 27V18a11 11 0 0 1 22 0v9" fill="none" stroke="#F4F5E4" stroke-width="6"/></svg>'+(admin()?'Chiudi il lucchetto':'Maestro');E.hidden=M.hidden||!admin()}
+var E=document.createElement('button');E.type='button';E.className='maestro';E.hidden=true;E.textContent='Elenco dei bambini';document.body.appendChild(E);
+function elenco(){var cod=sessionStorage.getItem('ej-admin'),v=document.createElement('div');v.className='vel';v.setAttribute('role','dialog');v.style.overflow='auto';document.body.appendChild(v);
+  function chiama(o){o.a='elenco';o.codice=cod;return EJ.chiama(o).then(disegna).catch(function(){v.querySelector('.err')&&(v.querySelector('.err').textContent='Non riesco a collegarmi')})}
+  function disegna(e){var ids=Object.keys(e.ids||{}).sort(),h='<div class="q">Elenco dei bambini ('+ids.length+')</div>'
+    +'<div class="err"></div><div style="color:#F4F5E4;font:800 24px Segoe UI;max-width:900px;text-align:center">'+(e.attivo?'Elenco ACCESO: entrano solo questi nomi.':'Elenco spento: per ora entra chiunque.')+'</div>'
+    +'<div style="display:flex;flex-wrap:wrap;gap:10px;max-width:960px;justify-content:center">';
+    ids.forEach(function(i){var b=e.ids[i];h+='<div class="btn" style="font-size:20px;padding:6px 14px" data-t="'+esc(i)+'" tabindex="0">'+esc((b.nome+' '+b.cognome).trim()||i)+' ✕</div>'});
+    h+='</div><div style="display:flex;gap:10px"><input id="en" placeholder="Nome" style="width:220px"><input id="ec" placeholder="Cognome" style="width:220px"><div class="btn giallo" id="ea" tabindex="0">Aggiungi</div></div>'
+    +'<div style="display:flex;gap:16px"><div class="btn" id="ei" tabindex="0">Metti chi c\'è già</div><div class="btn '+(e.attivo?'rosso':'giallo')+'" id="ex" tabindex="0">'+(e.attivo?'Spegni l\'elenco':'Accendi l\'elenco')+'</div><div class="btn" id="ec2" tabindex="0">Chiudi</div></div>';
+    v.innerHTML=h;
+    [].forEach.call(v.querySelectorAll('[data-t]'),function(b){b.onclick=function(){chiama({fai:'togli',id:b.getAttribute('data-t')})}});
+    v.querySelector('#ea').onclick=function(){var n=pulisci(v.querySelector('#en').value),c=pulisci(v.querySelector('#ec').value),id=chiave(n,c);if(n&&c&&id)chiama({fai:'aggiungi',id:id,nome:n,cognome:c})};
+    v.querySelector('#ei').onclick=function(){chiama({fai:'importa'})};
+    v.querySelector('#ex').onclick=function(){chiama({fai:'attiva',acceso:!e.attivo})};
+    v.querySelector('#ec2').onclick=function(){v.remove()}}
+  chiama({})}
+E.onclick=elenco;
 M.onclick=function(){
   if(admin()){sessionStorage.removeItem('ej-admin');maestroTesto();interruttori();return}
   chiedi('Il tuo codice',apri)};
@@ -222,6 +244,6 @@ sistema();home();interruttori();
 function rinfresca(){if(!document.getElementById('home').hidden&&!document.querySelector('.vel'))home()}
 addEventListener('pageshow',function(e){if(e.persisted)rinfresca()});addEventListener('storage',rinfresca);
 /* il lucchetto compare solo se l'archivio risponde; quello che non era ancora partito parte adesso */
-EJ.chiama({a:'stato'}).then(function(x){M.hidden=false;sv('ej-spenti',JSON.stringify(x.spenti||[]));interruttori();utenti().forEach(function(u){EJ.invia(u.id)})}).catch(function(){});
+EJ.chiama({a:'stato'}).then(function(x){M.hidden=false;E.hidden=!admin();sv('ej-spenti',JSON.stringify(x.spenti||[]));interruttori();utenti().forEach(function(u){EJ.invia(u.id)})}).catch(function(){});
 </script>
 </body></html>
