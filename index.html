@@ -42,11 +42,20 @@ a.leg:hover,a.leg:focus-visible{color:#FFC300;outline:none}
 .vel .q{font:900 48px "Segoe UI";color:#FFC300;text-align:center;max-width:900px}
 .vel .bb{display:flex;gap:50px}.vel .bb .btn{font-size:56px;padding:18px 60px}
 .err{color:#FF9AA0;font:800 24px "Segoe UI";min-height:30px}
-/* gioco spento: grigio per tutti, apribile solo col lucchetto aperto (Valerio 10/12/2026) */
+/* gioco spento: grigio e chiuso per tutti, anche per il maestro; si accende e si spegne solo col pulsante sotto (Valerio 11/12/2026) */
 a.tile.spento{filter:grayscale(1);opacity:.5}
-a.tile.spento:not(.apribile){cursor:default;transform:none}
-.int{align-self:center;padding:6px 22px;border:4px solid #F4F5E4;border-radius:14px;font:900 19px "Segoe UI";cursor:pointer;background:#2e9e5b;color:#fff}
-.int.off{background:#6b6b6b}
+a.tile.spento{cursor:default;transform:none}
+.int{align-self:center;min-width:190px;padding:12px 30px;border:5px solid #F4F5E4;border-radius:18px;font:900 24px "Segoe UI";cursor:pointer;background:#E5484D;color:#fff;box-shadow:0 6px 0 #000}
+.int:hover,.int:focus-visible{border-color:#FFC300;outline:none}.int:active{transform:translateY(4px);box-shadow:0 2px 0 #000}
+.int.off{background:#2e9e5b}
+/* il clic si deve vedere (Valerio 11/12/2026: «non si vede che viene cliccato. Quindi animalo»): affonda, onda gialla, cerchio che gira, rimbalzo */
+.int{display:flex;align-items:center;justify-content:center;gap:12px;user-select:none;transition:transform .08s,box-shadow .08s}
+.int.premuto{animation:affonda .45s ease-out;cursor:progress}
+.int.premuto::before{content:'';width:20px;height:20px;border:4px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:gira .7s linear infinite}
+.int.fatto{animation:rimbalza .55s ease-out}
+@keyframes affonda{0%{transform:none}30%{transform:translateY(6px) scale(.88);box-shadow:0 0 0 0 #FFC300}100%{transform:none;box-shadow:0 0 0 18px rgba(255,195,0,0)}}
+@keyframes gira{to{transform:rotate(360deg)}}
+@keyframes rimbalza{0%{transform:scale(.8)}50%{transform:scale(1.15)}75%{transform:scale(.96)}100%{transform:none}}
 .maestro{margin-top:5vh;display:flex;align-items:center;gap:8px;background:none;border:3px solid #6E7C6D;border-radius:14px;padding:8px 18px;font:800 18px "Segoe UI";color:#F4F5E4;cursor:pointer}
 .maestro[hidden]{display:none}.attesa{font:900 34px "Segoe UI";color:#F4F5E4}
 .vel input{padding:12px 18px;font:700 30px "Segoe UI";border:6px solid #FFC300;border-radius:18px;background:#F4F5E4;color:#2C2C2C;width:min(420px,80vw)}
@@ -179,16 +188,19 @@ function home(){
   interruttori()}
 
 /* ---------- spenti = grigi; col lucchetto aperto si accendono e si spengono ---------- */
-function interruttori(){
+function interruttori(cambiato){
   var spenti=EJ.json('ej-spenti',[]),tutto=document.getElementById('tutto');
   /* «Cancella tutto» toglie il bambino ovunque: con l'archivio acceso solo col lucchetto aperto */
   if(tutto)tutto.hidden=EJ.archivio&&!admin();
   [].forEach.call(document.querySelectorAll('.cella'),function(c){var t=c.querySelector('a.tile'),g=t.getAttribute('data-g'),bozza=c.hasAttribute('data-bozza'),off=bozza?spenti.indexOf(g)<0:spenti.indexOf(g)>=0,b=c.querySelector('.int');
-    t.classList.toggle('spento',off);t.classList.toggle('apribile',off&&admin());t.setAttribute('aria-disabled',off&&!admin());
-    t.onclick=function(ev){if(off&&!admin())ev.preventDefault()};
+    t.classList.toggle('spento',off);t.setAttribute('aria-disabled',off);
+    t.onclick=function(ev){if(off)ev.preventDefault()};
     if(b)b.remove();if(!admin())return;
-    b=document.createElement('button');b.type='button';b.className='int'+(off?' off':'');b.textContent=off?'Spento':'Acceso';
-    b.onclick=function(){EJ.chiama({a:'interruttore',gioco:g,acceso:bozza?!off:off,codice:sessionStorage.getItem('ej-admin')}).then(function(x){sv('ej-spenti',JSON.stringify(x.spenti||[]));interruttori()}).catch(function(){alert('Non riesco a collegarmi')})};
+    b=document.createElement('button');b.type='button';b.className='int'+(off?' off':'');b.textContent=off?'Accendi':'Spegni';
+    if(g===cambiato)b.classList.add('fatto');
+    b.onclick=function(){if(b.classList.contains('premuto'))return;b.classList.add('premuto');b.setAttribute('aria-busy','true');b.textContent=off?'Accendo…':'Spengo…';
+      var inizio=Date.now(),dopo=function(f){setTimeout(f,Math.max(0,500-(Date.now()-inizio)))}; /* almeno mezzo secondo, se no non si vede */
+      EJ.chiama({a:'interruttore',gioco:g,acceso:bozza?!off:off,codice:sessionStorage.getItem('ej-admin')}).then(function(x){dopo(function(){sv('ej-spenti',JSON.stringify(x.spenti||[]));interruttori(g)})}).catch(function(){dopo(function(){interruttori();alert('Non riesco a collegarmi')})})};
     c.insertBefore(b,t.nextSibling)})}
 
 /* ---------- lucchetto di Valerio: il suo codice apre gli interruttori (il primo scritto resta quello) ---------- */
