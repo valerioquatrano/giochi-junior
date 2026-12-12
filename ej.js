@@ -107,8 +107,8 @@
     var q = id ? '@' + id : '';
     if (raw.get(gi + '-finita' + q)) return true;
     if (gi === 'robot') return +raw.get('robot-fatti@' + (id || 'ospite')) >= 20;
-    /* la Città non ha un ultimo livello: finiti i 7 quadri del muratore e i 7 del fornaio */
-    if (gi === 'citta') { var st = json('citta-quartiere' + q, {}).stelle || {}; return Object.keys(st).filter(function (k) { return /^[mf]\d+$/.test(k) }).length >= 14 }
+    /* la Città non ha un ultimo livello: finiti i 6 quadri del muratore e i 3 del fornaio */
+    if (gi === 'citta') { var st = json('citta-quartiere' + q, {}).stelle || {}; return Object.keys(st).filter(function (k) { return /^[mf]\d+$/.test(k) }).length >= 9 }
     var x = TUTTI[gi]; return !!x && json(x[0] + q, []).length >= x[1];
   }
   function diBadge(n) {
