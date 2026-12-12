@@ -88,7 +88,10 @@
   if (QUI) ascolta();
   function controlla() {
     var aperto = false; try { aperto = !!sessionStorage.getItem('ej-admin') } catch (e) {}
-    if (QUI && !aperto && json('ej-spenti', []).indexOf(QUI) >= 0) location.replace('/giochi-junior/');
+    var chiuso = json('ej-spenti', []).indexOf(QUI) >= 0;
+    /* gioco in bozza (data-bozza nel menu): è il contrario, sta nell'elenco quando il maestro lo ha ACCESO (12/12/2026: Torri si apriva e tornava al menu) */
+    if (['torri'].indexOf(QUI) >= 0) chiuso = !chiuso;
+    if (QUI && !aperto && chiuso) location.replace('/giochi-junior/');
   }
   function stato() {
     return chiama({ a: 'stato' }).then(function (x) { raw.set('ej-spenti', JSON.stringify(x.spenti || [])); controlla() }).catch(function () {});
