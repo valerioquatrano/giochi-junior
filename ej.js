@@ -15,7 +15,7 @@
   /* indirizzo dell'archivio su Google Drive (app web di archivio-drive.gs). Vuoto = solo questo computer. */
   var ARCHIVIO = 'https://script.google.com/macros/s/AKfycbwpC6A9MKbyF810cSgtTBpUUHG-VrRM1czZtxNprzSMLsJBvnkW78nq5BpXKcfDDBbpbA/exec';
   if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) ARCHIVIO = location.origin + '/archivio';
-  var PREFISSI = { citta: 'citta-', battaglia: 'bn-', ponti: 'ponti-', computer: 'computer-', pixelart: 'pixelart-', robot: 'robot-', gara: 'gara-', catapulta: 'catapult', storia: 'storia-' };
+  var PREFISSI = { citta: 'citta-', battaglia: 'bn-', ponti: 'ponti-', computer: 'computer-', pixelart: 'pixelart-', robot: 'robot-', gara: 'gara-', catapulta: 'catapult', storia: 'storia-', torri: 'torri-', rocca: 'rocca-' };
   var NOMI = Object.keys(PREFISSI).map(function (k) { return PREFISSI[k] }).join('|');
   var DI_GIOCO = new RegExp('^(' + NOMI + ')[^@]*$');          /* chiave di un gioco, senza bambino */
   var DI_BAMBINO = new RegExp('^((?:' + NOMI + ')[^@]*)@(.+)$'); /* chiave@bambino */
@@ -83,7 +83,7 @@
 
   /* ---------- gioco spento: si apre solo con il lucchetto aperto ---------- */
   var CARTELLE = { 'citta-dei-costruttori': 'citta', 'battaglia-navale': 'battaglia', 'piccoli-ingegneri': 'ponti', 'pixel-art-cartesiana': 'pixelart',
-    'come-funziona-il-computer': 'computer', 'laboratorio-dei-robot': 'robot', 'la-gara-pazza': 'gara', 'catapulte-matte': 'catapulta', 'la-storia-incacchiata': 'storia' };
+    'come-funziona-il-computer': 'computer', 'laboratorio-dei-robot': 'robot', 'la-gara-pazza': 'gara', 'catapulte-matte': 'catapulta', 'la-storia-incacchiata': 'storia', 'torri-rotolanti': 'torri', 'rocca-stellata': 'rocca' };
   var QUI = CARTELLE[location.pathname.split('/')[1]];
   if (QUI) ascolta();
   function controlla() {
@@ -112,7 +112,7 @@
     var x = TUTTI[gi]; return !!x && json(x[0] + q, []).length >= x[1];
   }
   function diBadge(n) {
-    var m = /^(bn-fatti|computer-fatti|ponti-fatti|robot-fatti|citta-quartiere|(?:catapulta|gara|pixelart|storia)-finita)(?:@|$)/.exec(n);
+    var m = /^(bn-fatti|computer-fatti|ponti-fatti|robot-fatti|citta-quartiere|(?:catapulta|gara|pixelart|storia|torri|rocca)-finita)(?:@|$)/.exec(n);
     return !m ? null : m[1] === 'bn-fatti' ? 'battaglia' : m[1] === 'citta-quartiere' ? 'citta' : m[1].split('-')[0];
   }
 
@@ -138,7 +138,9 @@
   function carica(poi) { var x = document.createElement('script'); x.src = BASE + 'badge.js'; x.onload = poi; document.head.appendChild(x) }
   function mostra(gi) {
     var b = (window.BADGE || []).filter(function (x) { return x[0] === gi })[0]; if (!b) return;
-    var v = document.createElement('div'); v.id = 'ej-badge'; v.setAttribute('role', 'dialog');
+    /* premiazione disegnata dal gioco, nel suo stile (Valerio 12/12/2026): PREMIAZIONE(badge, indirizzo delle voci) → true se la fa lui */
+    if (window.PREMIAZIONE && window.PREMIAZIONE(b, BASE)) return;
+    var v =document.createElement('div'); v.id = 'ej-badge'; v.setAttribute('role', 'dialog');
     v.innerHTML = '<style>#ej-badge{position:fixed;inset:0;z-index:2147483647;background:rgba(44,44,44,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;font:900 34px "Segoe UI",sans-serif;color:#F4F5E4;text-align:center;padding:16px}'
       + '#ej-badge svg.competenza{width:min(620px,88vw);max-height:52vh;aspect-ratio:148/96;border:7px solid #FFC300;border-radius:22px;animation:ejb .6s ease-out}'
       + '#ej-badge b{color:#FFC300;font-size:44px}#ej-badge button{background:#FFC300;border:5px solid #F4F5E4;border-radius:22px;padding:10px 54px;cursor:pointer;animation:ejl 1.1s infinite alternate}'

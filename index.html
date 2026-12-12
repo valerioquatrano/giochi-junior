@@ -225,7 +225,7 @@ function elenco(){var cod=sessionStorage.getItem('ej-admin'),v=document.createEl
   function disegna(e){var ids=Object.keys(e.ids||{}).sort(),h='<div class="q">Elenco dei bambini ('+ids.length+')</div>'
     +'<div class="err"></div><div style="color:#F4F5E4;font:800 24px Segoe UI;max-width:900px;text-align:center">'+(e.attivo?'Elenco ACCESO: entrano solo questi nomi.':'Elenco spento: per ora entra chiunque.')+'</div>'
     +'<div style="display:flex;flex-wrap:wrap;gap:10px;max-width:960px;justify-content:center">';
-    ids.forEach(function(i){var b=e.ids[i];h+='<div class="btn" style="font-size:20px;padding:6px 14px" data-t="'+esc(i)+'" tabindex="0">'+esc((b.nome+' '+b.cognome).trim()||i)+' ✕</div>'});
+    ids.forEach(function(i){var b=e.ids[i];h+='<div class="btn" style="font-size:20px;padding:6px 14px" data-t="'+esc(i)+'" tabindex="0">'+esc((b.nome+' '+b.cognome).trim()||i)+'<svg width="14" height="14" viewBox="0 0 14 14" style="margin-left:8px"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></div>'});
     h+='</div><div style="display:flex;gap:10px"><input id="en" placeholder="Nome" style="width:220px"><input id="ec" placeholder="Cognome" style="width:220px"><div class="btn giallo" id="ea" tabindex="0">Aggiungi</div></div>'
     +'<div style="display:flex;gap:16px"><div class="btn" id="ei" tabindex="0">Metti chi c\'è già</div><div class="btn '+(e.attivo?'rosso':'giallo')+'" id="ex" tabindex="0">'+(e.attivo?'Spegni l\'elenco':'Accendi l\'elenco')+'</div><div class="btn" id="ec2" tabindex="0">Chiudi</div></div>';
     v.innerHTML=h;
