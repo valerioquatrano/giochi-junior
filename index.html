@@ -89,6 +89,10 @@ a.tile.chiuso .im,a.tile.chiuso .nm{filter:grayscale(1);opacity:.45}
 .scelta .manca{background:#FFC300;border-radius:12px;padding:4px 14px;font-size:24px}
 /* la percentuale è per il maestro: piccola, senza scritte */
 .scelta .perc{position:absolute;right:12px;top:12px;background:#2C2C2C;color:#F4F5E4;border-radius:8px;padding:1px 6px;font:600 12px "Segoe UI"}
+/* sulla griglia la percentuale è per il maestro: piccola, in basso a destra sull'immagine (Valerio 13/12/2026) */
+.im{position:relative}
+.im .perc{position:absolute;right:8px;bottom:8px;background:#2C2C2C;color:#F4F5E4;border-radius:8px;padding:2px 8px;font:700 14px "Segoe UI"}
+.im .poco{position:absolute;left:8px;bottom:8px;background:#FFC300;color:#2C2C2C;border:3px solid #2C2C2C;border-radius:12px;padding:3px 12px;font:900 20px "Segoe UI"}
 </style><script src="ej.js"></script><script src="badge.js"></script></head><body>
 <h1>Attività Computer Junior</h1>
 <div id="app"></div>
@@ -131,6 +135,8 @@ function parte(g,id){var q='@'+id,lista={battaglia:['bn-fatti',4],ponti:['ponti-
   else if(g==='citta'){var st=EJ.json('citta-quartiere'+q,{}).stelle||{};n=Object.keys(st).filter(function(k){return /^[mf]\d+$/.test(k)}).length;t=9}
   else return null;
   return Math.min(1,n/t)}
+/* soglie (Valerio 13/12/2026): dal 75% «Manca poco!», dal 65% «Ci siamo quasi!» */
+function quanto(p){return p===null||p>=1?null:p>=.75?['Manca poco!','chiuso-manca-poco']:p>=.65?['Ci siamo quasi!','chiuso-quasi']:null}
 var voce=null;
 function parla(nomi){zitto();var i=0;(function prossima(){if(i>=nomi.length)return;voce=new Audio('voci/'+nomi[i++]+'.mp3');voce.onended=prossima;voce.play().catch(function(){})})()}
 function zitto(){if(voce){voce.onended=null;voce.pause();voce=null}}
@@ -143,11 +149,11 @@ function daFinire(){var u=attivo(),giochi=accesi(),aperto=aperti(u.id);
     h+='<a class="scelta'+(x===vicino?' vicino':'')+'" href="'+t.getAttribute('href')+'"><img src="'+t.querySelector('img').getAttribute('src')+'" alt="">'
       +(x.p===null?'':'<span class="perc">'+Math.floor(x.p*100)+'%</span>')
       +'<span>'+esc(t.querySelector('.nm').firstChild.textContent.trim())+'</span>'
-      +(x===vicino&&x.p>=.5?'<span class="manca">Manca poco!</span>':'')+'</a>'});
+      +(quanto(x.p)?'<span class="manca">'+quanto(x.p)[0]+'</span>':'')+'</a>'});
   v.innerHTML=h+'</div><button type="button" class="btn" aria-label="Chiudi"><svg width="44" height="44" viewBox="0 0 44 44"><path d="M9 9L35 35M35 9L9 35" stroke="#2C2C2C" stroke-width="8" stroke-linecap="round"/></svg></button>';
   document.body.appendChild(v);
   var b=v.querySelector('button');b.onclick=function(){zitto();v.remove()};b.focus();
-  parla(['chiuso-finisci'].concat(vicino?[vicino.p>=.5?'chiuso-manca-poco':'chiuso-vicino']:[]))}
+  parla(['chiuso-finisci'].concat(vicino?[quanto(vicino.p)?quanto(vicino.p)[1]:'chiuso-vicino']:[]))}
 var LUCCHETTO='<svg class="lucchetto" viewBox="0 0 60 70" role="img" aria-label="chiuso"><path d="M16 34V22a14 14 0 0 1 28 0v12" fill="none" stroke="#2C2C2C" stroke-width="12"/><path d="M16 34V22a14 14 0 0 1 28 0v12" fill="none" stroke="#F4F5E4" stroke-width="5"/><rect x="6" y="32" width="48" height="35" rx="7" fill="#FFC300" stroke="#2C2C2C" stroke-width="4"/><circle cx="30" cy="46" r="6" fill="#2C2C2C"/><path d="M30 48V58" stroke="#2C2C2C" stroke-width="5" stroke-linecap="round"/></svg>';
 function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function sv(k,v){try{localStorage.setItem(k,v)}catch(e){}}
@@ -260,6 +266,13 @@ function interruttori(cambiato){
     [].forEach.call(t.querySelectorAll('.lucchetto'),function(x){x.remove()});
     if(chiuso)t.insertAdjacentHTML('beforeend',LUCCHETTO);
     /* col lucchetto del maestro aperto i giochi ancora chiusi si possono provare */
+    [].forEach.call(t.querySelectorAll('.perc'),function(x){x.remove()});
+    [].forEach.call(t.querySelectorAll('.poco'),function(x){x.remove()});
+    var fatta=u&&!off&&!chiuso?(finita(g,u.id)?1:parte(g,u.id)):null,dire=quanto(fatta);
+    if(fatta!==null)t.querySelector('.im').insertAdjacentHTML('beforeend','<span class="perc">'+Math.floor(fatta*100)+'%</span>');
+    if(dire)t.querySelector('.im').insertAdjacentHTML('beforeend','<span class="poco">'+dire[0]+'</span>');
+    /* la scritta si sente passando col mouse sul gioco: i bambini non leggono */
+    t.onmouseenter=dire?function(){parla([dire[1]])}:null;t.onmouseleave=dire?zitto:null;
     t.onclick=function(ev){if(off||(chiuso&&!admin()))ev.preventDefault();if(chiuso&&!admin())daFinire()};
     if(b)b.remove();if(!admin())return;
     b=document.createElement('button');b.type='button';b.className='int'+(off?' off':'');b.textContent=off?'Accendi':'Spegni';
