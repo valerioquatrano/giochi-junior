@@ -93,6 +93,11 @@ a.tile.chiuso .im,a.tile.chiuso .nm{filter:grayscale(1);opacity:.45}
 .im{position:relative}
 .im .perc{position:absolute;right:8px;bottom:8px;background:#2C2C2C;color:#F4F5E4;border-radius:8px;padding:2px 8px;font:700 14px "Segoe UI"}
 .im .poco{position:absolute;left:8px;bottom:8px;background:#FFC300;color:#2C2C2C;border:3px solid #2C2C2C;border-radius:12px;padding:3px 12px;font:900 20px "Segoe UI"}
+/* freccia sul gioco più vicino alla fine (Valerio 13/12/2026); fucsia: il riquadro è giallo */
+.vel .scelte:has(.vicino){margin-top:90px;row-gap:110px}
+.freccia{position:absolute;left:50%;bottom:calc(100% + 14px);width:100px;height:104px;transform:translateX(-50%);pointer-events:none}
+.ordine .r span:not(.sposta){flex:1}.sposta{display:flex;gap:6px}
+.sposta button{display:flex;padding:4px 8px;background:#FFC300;border:3px solid #2C2C2C;border-radius:10px;cursor:pointer}.sposta button:disabled{opacity:.25;cursor:default}
 </style><script src="ej.js"></script><script src="badge.js"></script></head><body>
 <h1>Attività Computer Junior</h1>
 <div id="app"></div>
@@ -118,16 +123,24 @@ var GIOCHI={battaglia:['bn-partita','bn-fatti'],ponti:['ponti-fatti'],computer:[
 /* ordine di sblocco (Valerio 13/12/2026): 4 aperti subito, poi uno in più per ogni gioco finito */
 var ORDINE=['battaglia','ponti','computer','robot','catapulta','pixelart','citta','gara','storia','rocca','torri'],SUBITO=4;
 /* un gioco spento dal maestro non occupa un posto; uno già finito non si richiude */
-function accesi(){var spenti=EJ.json('ej-spenti',[]);
+/* l'ordine lo sceglie il maestro (Valerio 13/12/2026). Sta nell'archivio come un solo codice: «ord» + una lettera per gioco.
+   La lettera di un gioco non cambia mai; i giochi nuovi si aggiungono in fondo a CODICI. */
+var CODICI=ORDINE.slice();
+function codici(){return EJ.json('ej-spenti',[]).filter(function(x){return /^ord[a-z]+$/.test(x)})}
+function scelto(){var c=codici().pop(),L=[];if(c)c.slice(3).split('').forEach(function(l){var g=CODICI[l.charCodeAt(0)-97];if(g&&L.indexOf(g)<0)L.push(g)});
+  return L.concat(CODICI.filter(function(g){return L.indexOf(g)<0}))}
+function accesi(){var spenti=EJ.json('ej-spenti',[]);ORDINE=scelto();
   return ORDINE.filter(function(g){var bozza=!!document.querySelector('.cella[data-bozza] a.tile[data-g="'+g+'"]');return bozza?spenti.indexOf(g)>=0:spenti.indexOf(g)<0})}
 /* il maestro sceglie, sblocco per sblocco, se ne apre 1 o 2. La scelta sta nell'archivio insieme ai giochi spenti: doppioa, doppiob… */
 function doppio(k){return 'doppio'+'abcdefghijklmnopqrstuvwxyz'[k]}
-function passi(){var spenti=EJ.json('ej-spenti',[]),resto=accesi().slice(SUBITO),P=[];
+function passi(lista){var spenti=EJ.json('ej-spenti',[]),resto=(lista||accesi()).slice(SUBITO),P=[];
   for(var i=0,k=0;i<resto.length;k++){var due=spenti.indexOf(doppio(k))>=0;P.push({due:due,giochi:resto.slice(i,i+(due?2:1))});i+=due?2:1}
   return P}
-function aperti(id){var fatti=ORDINE.filter(function(g){return finita(g,id)}),lista=accesi().slice(0,SUBITO);
-  passi().slice(0,fatti.length).forEach(function(p){lista=lista.concat(p.giochi)});
-  return lista.concat(fatti)}
+/* qualsiasi gioco finito conta (Valerio 13/12/2026): restano sempre aperti 4 giochi da finire (uno in più per ogni «Aprine 2»),
+   presi in ordine fra quelli non finiti: così ogni gioco finito ne apre uno nuovo, anche se prima ne era stato finito uno più avanti */
+function aperti(id){var fatti=ORDINE.filter(function(g){return finita(g,id)}),quanti=SUBITO;
+  passi().slice(0,fatti.length).forEach(function(p){quanti+=p.giochi.length-1});
+  return accesi().filter(function(g){return fatti.indexOf(g)<0}).slice(0,quanti).concat(fatti)}
 /* quanto manca: solo i giochi che salvano i livelli fatti; gli altri restano senza percentuale */
 function parte(g,id){var q='@'+id,lista={battaglia:['bn-fatti',4],ponti:['ponti-fatti',24],computer:['computer-fatti',10]}[g],n,t;
   if(lista){n=EJ.json(lista[0]+q,[]).length;t=lista[1]}
@@ -147,6 +160,7 @@ function daFinire(){var u=attivo(),giochi=accesi(),aperto=aperti(u.id);
   var h='<div class="q">Finisci un gioco aperto!</div><div class="scelte">';
   G.forEach(function(x){var t=document.querySelector('#home a.tile[data-g="'+x.g+'"]');
     h+='<a class="scelta'+(x===vicino?' vicino':'')+'" href="'+t.getAttribute('href')+'"><img src="'+t.querySelector('img').getAttribute('src')+'" alt="">'
+      +(x===vicino?'<svg class="freccia" viewBox="0 0 100 104" aria-hidden="true"><path d="M33 6H67V52H92L50 98L8 52H33Z" fill="#FD42D2" stroke="#F4F5E4" stroke-width="7" stroke-linejoin="round"/></svg>':'')
       +(x.p===null?'':'<span class="perc">'+Math.floor(x.p*100)+'%</span>')
       +'<span>'+esc(t.querySelector('.nm').firstChild.textContent.trim())+'</span>'
       +(quanto(x.p)?'<span class="manca">'+quanto(x.p)[0]+'</span>':'')+'</a>'});
@@ -294,16 +308,29 @@ var M=document.createElement('button');M.type='button';M.className='maestro';M.h
 function maestroTesto(){M.innerHTML='<svg width="22" height="22" viewBox="0 0 60 60" aria-hidden="true"><rect x="12" y="27" width="36" height="28" rx="5" fill="#FFC300"/><path d="M19 27V18a11 11 0 0 1 22 0v9" fill="none" stroke="#F4F5E4" stroke-width="6"/></svg>'+(admin()?'Chiudi il lucchetto':'Maestro');E.hidden=O.hidden=M.hidden||!admin()}
 var O=document.createElement('button');O.type='button';O.className='maestro';O.hidden=true;O.textContent='Ordine dei giochi';document.body.appendChild(O);
 function riga(g,n){var t=document.querySelector('#home a.tile[data-g="'+g+'"]');
-  return '<div class="r"><b>'+n+'°</b><img src="'+t.querySelector('img').getAttribute('src')+'" alt=""><span>'+esc(t.querySelector('.nm').firstChild.textContent.trim())+'</span></div>'}
+  return '<div class="r" data-g="'+g+'"><b>'+n+'°</b><img src="'+t.querySelector('img').getAttribute('src')+'" alt=""><span>'+esc(t.querySelector('.nm').firstChild.textContent.trim())+'</span>'+(n==='– '?'':'<span class="sposta">'+[['su','Sposta prima','M6 20L18 8L30 20'],['giu','Sposta dopo','M6 8L18 20L30 8']].map(function(f){return '<button type="button" data-v="'+f[0]+'" aria-label="'+f[1]+'"><svg width="36" height="28" viewBox="0 0 36 28"><path d="'+f[2]+'" fill="none" stroke="#2C2C2C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'}).join('')+'</span>')+'</div>'}
 function ordine(){var v=document.createElement('div');v.className='vel';v.setAttribute('role','dialog');v.style.overflow='auto';v.style.justifyContent='flex-start';v.style.gap='14px';v.style.padding='4vh 0';document.body.appendChild(v);
-  function disegna(){var n=0,h='<div class="q">Ordine dei giochi</div><div class="ordine"><h2>Aperti subito</h2>';
-    accesi().slice(0,SUBITO).forEach(function(g){h+=riga(g,++n)});
-    passi().forEach(function(p,k){h+='<h2>'+(k+1)+'° gioco finito: ne apre '+p.giochi.length+'</h2>';
+  var bozza=null; /* ordine spostato e non ancora salvato */
+  function salva(){var nuovo='ord'+bozza.map(function(g){return String.fromCharCode(97+CODICI.indexOf(g))}).join(''),vecchi=codici().filter(function(x){return x!==nuovo});
+    function manda(nome,acceso){return EJ.chiama({a:'interruttore',gioco:nome,acceso:acceso,codice:sessionStorage.getItem('ej-admin')}).then(function(x){sv('ej-spenti',JSON.stringify(x.spenti||[]))})}
+    var s=v.querySelector('.salva');s.textContent='Salvo…';s.disabled=true;
+    vecchi.reduce(function(p,x){return p.then(function(){return manda(x,true)})},manda(nuovo,false))
+      .then(function(){bozza=null;disegna()}).catch(function(){disegna();alert('Non riesco a collegarmi')})}
+  function disegna(){if(bozza)ORDINE=bozza.slice();var spenti=EJ.json('ej-spenti',[]);
+    /* con una bozza la finestra mostra la bozza, non l'ordine salvato */
+    var vivi=(bozza||scelto()).filter(function(g){return accesi().indexOf(g)>=0});
+    var n=0,h='<div class="q">Ordine dei giochi</div><div class="ordine"><h2>Aperti subito</h2>';
+    vivi.slice(0,SUBITO).forEach(function(g){h+=riga(g,++n)});
+    passi(vivi).forEach(function(p,k){h+='<h2>'+(k+1)+'° gioco finito: ne apre '+p.giochi.length+'</h2>';
       p.giochi.forEach(function(g){h+=riga(g,++n)});
       h+='<div class="quanti">'+[1,2].map(function(q){var si=p.due===(q===2);return '<button type="button" data-k="'+k+'" data-q="'+q+'" aria-pressed="'+si+'">Aprine '+q+'</button>'}).join('')+'</div>'});
-    var fuori=ORDINE.filter(function(g){return accesi().indexOf(g)<0});
+    var fuori=ORDINE.filter(function(g){return vivi.indexOf(g)<0});
     if(fuori.length){h+='<h2>Spenti: non contano</h2>';fuori.forEach(function(g){h+=riga(g,'– ').replace('<b>– °</b>','<b>–</b>')})}
-    var giu=v.scrollTop;v.innerHTML=h+'</div><div class="btn giallo chiudi" tabindex="0">Chiudi</div>';v.scrollTop=giu;
+    var giu=v.scrollTop;v.innerHTML=h+'</div><div class="bb">'+(bozza?'<button type="button" class="btn giallo salva">Salva l\'ordine</button>':'')+'<div class="btn chiudi" tabindex="0">Chiudi</div></div>';v.scrollTop=giu;
+    if(bozza)v.querySelector('.salva').onclick=salva;
+    [].forEach.call(v.querySelectorAll('.sposta button'),function(b){var g=b.closest('.r').getAttribute('data-g'),i=vivi.indexOf(g),j=i+(b.getAttribute('data-v')==='su'?-1:1);
+      b.disabled=j<0||j>=vivi.length;
+      b.onclick=function(){var L=(bozza||scelto()).slice(),a=L.indexOf(g),c=L.indexOf(vivi[j]);L[a]=vivi[j];L[c]=g;bozza=L;disegna()}});
     var c=v.querySelector('.chiudi');c.onclick=function(){v.remove();home()};c.onkeydown=function(ev){if(ev.key==='Enter')c.onclick()};
     [].forEach.call(v.querySelectorAll('.quanti button'),function(b){b.onclick=function(){
       var k=+b.getAttribute('data-k'),due=b.getAttribute('data-q')==='2';if(b.getAttribute('aria-pressed')==='true')return;b.textContent='Salvo…';
