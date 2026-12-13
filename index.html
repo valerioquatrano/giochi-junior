@@ -95,7 +95,8 @@ a.tile.chiuso .im,a.tile.chiuso .nm{filter:grayscale(1);opacity:.45}
 .im .poco{position:absolute;left:8px;bottom:8px;background:#FFC300;color:#2C2C2C;border:3px solid #2C2C2C;border-radius:12px;padding:3px 12px;font:900 20px "Segoe UI"}
 /* freccia sul gioco più vicino alla fine (Valerio 13/12/2026); fucsia: il riquadro è giallo */
 .vel .scelte:has(.vicino){margin-top:90px;row-gap:110px}
-.freccia{position:absolute;left:50%;bottom:calc(100% + 14px);width:100px;height:104px;transform:translateX(-50%);pointer-events:none}
+.freccia{position:absolute;left:50%;bottom:calc(100% + 14px);width:100px;height:104px;transform:translateX(-50%);pointer-events:none;animation:indica .7s ease-in-out infinite alternate}
+@keyframes indica{from{transform:translate(-50%,-18px)}to{transform:translate(-50%,8px)}}
 .ordine .r span:not(.sposta){flex:1}.sposta{display:flex;gap:6px}
 .sposta button{display:flex;padding:4px 8px;background:#FFC300;border:3px solid #2C2C2C;border-radius:10px;cursor:pointer}.sposta button:disabled{opacity:.25;cursor:default}
 </style><script src="ej.js"></script><script src="badge.js"></script></head><body>
