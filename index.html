@@ -71,6 +71,16 @@ a.tile.spento{cursor:default;transform:none}
 .med.no{border-color:#6b6b6b;background:#cfd2cc}.med.no svg{filter:grayscale(1);opacity:.45}.med.no .st{background:#555}
 .med:focus-visible{outline:5px solid #fff}
 .vel video{width:min(960px,92vw);max-height:70vh;border:6px solid #FFC300;border-radius:18px;background:#000}
+/* gioco ancora chiuso: grigio col lucchetto, si apre finendo un altro gioco (Valerio 13/12/2026) */
+a.tile.chiuso{cursor:default;transform:none}
+a.tile.chiuso .im,a.tile.chiuso .nm{filter:grayscale(1);opacity:.45}
+.lucchetto{position:absolute;left:50%;top:38%;width:96px;height:112px;transform:translate(-50%,-50%);z-index:3;pointer-events:none}
+.ordine{display:flex;flex-direction:column;gap:8px;width:min(620px,92vw)}
+.ordine .r{display:flex;align-items:center;gap:14px;background:#F4F5E4;border-radius:14px;padding:6px 14px;font:900 21px "Segoe UI";color:#2C2C2C}
+.ordine .r b{min-width:44px;font-size:26px}.ordine .r img{width:72px;height:50px;object-fit:cover;border-radius:8px}
+.ordine h2{font:900 26px "Segoe UI";color:#F4F5E4;margin-top:10px}
+.quanti{display:flex;gap:10px}.quanti button{padding:6px 18px;border:4px solid #F4F5E4;border-radius:12px;background:none;color:#F4F5E4;font:900 18px "Segoe UI";cursor:pointer}
+.quanti button[aria-pressed=true]{background:#FFC300;border-color:#FFC300;color:#2C2C2C}
 </style><script src="ej.js"></script><script src="badge.js"></script></head><body>
 <h1>Attività Computer Junior</h1>
 <div id="app"></div>
@@ -93,6 +103,20 @@ a.tile.spento{cursor:default;transform:none}
 /* Account unico: nome e cognome, nessuna email. Dati sul computer (localStorage, stessa origine di tutti i giochi). */
 var SEGNI=[['cerchio','#C62828','<circle cx="30" cy="30" r="24" fill="#C62828"/>'],['triangolo','#1565C0','<path d="M30 6L54 52H6Z" fill="#1565C0"/>'],['quadrato','#2E7D32','<rect x="8" y="8" width="44" height="44" rx="4" fill="#2E7D32"/>'],['rombo','#6A1B9A','<path d="M30 4L56 30L30 56L4 30Z" fill="#6A1B9A"/>'],['stella','#E65100','<path d="M30 4L37 22L56 23L41 35L46 54L30 44L14 54L19 35L4 23L23 22Z" fill="#E65100"/>'],['mezzaluna','#00695C','<path d="M40 6A26 26 0 1 0 40 54A20 20 0 1 1 40 6Z" fill="#00695C"/>']];
 var GIOCHI={battaglia:['bn-partita','bn-fatti'],ponti:['ponti-fatti'],computer:['computer-fatti'],pixelart:[],citta:[],robot:['robot-fatti'],gara:['gara-pazza-liv'],catapulta:[],storia:[],torri:[]};
+/* ordine di sblocco (Valerio 13/12/2026): 4 aperti subito, poi uno in più per ogni gioco finito */
+var ORDINE=['battaglia','ponti','computer','robot','catapulta','pixelart','citta','gara','storia','rocca','torri'],SUBITO=4;
+/* un gioco spento dal maestro non occupa un posto; uno già finito non si richiude */
+function accesi(){var spenti=EJ.json('ej-spenti',[]);
+  return ORDINE.filter(function(g){var bozza=!!document.querySelector('.cella[data-bozza] a.tile[data-g="'+g+'"]');return bozza?spenti.indexOf(g)>=0:spenti.indexOf(g)<0})}
+/* il maestro sceglie, sblocco per sblocco, se ne apre 1 o 2. La scelta sta nell'archivio insieme ai giochi spenti: doppioa, doppiob… */
+function doppio(k){return 'doppio'+'abcdefghijklmnopqrstuvwxyz'[k]}
+function passi(){var spenti=EJ.json('ej-spenti',[]),resto=accesi().slice(SUBITO),P=[];
+  for(var i=0,k=0;i<resto.length;k++){var due=spenti.indexOf(doppio(k))>=0;P.push({due:due,giochi:resto.slice(i,i+(due?2:1))});i+=due?2:1}
+  return P}
+function aperti(id){var fatti=ORDINE.filter(function(g){return finita(g,id)}),lista=accesi().slice(0,SUBITO);
+  passi().slice(0,fatti.length).forEach(function(p){lista=lista.concat(p.giochi)});
+  return lista.concat(fatti)}
+var LUCCHETTO='<svg class="lucchetto" viewBox="0 0 60 70" role="img" aria-label="chiuso"><path d="M16 34V22a14 14 0 0 1 28 0v12" fill="none" stroke="#2C2C2C" stroke-width="12"/><path d="M16 34V22a14 14 0 0 1 28 0v12" fill="none" stroke="#F4F5E4" stroke-width="5"/><rect x="6" y="32" width="48" height="35" rx="7" fill="#FFC300" stroke="#2C2C2C" stroke-width="4"/><circle cx="30" cy="46" r="6" fill="#2C2C2C"/><path d="M30 48V58" stroke="#2C2C2C" stroke-width="5" stroke-linecap="round"/></svg>';
 function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function sv(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function utenti(){try{return JSON.parse(ls('ej-utenti')||'[]')}catch(e){return[]}}
@@ -199,8 +223,12 @@ function interruttori(cambiato){
   /* «Cancella tutto» toglie il bambino ovunque: con l'archivio acceso solo col lucchetto aperto */
   if(tutto)tutto.hidden=EJ.archivio&&!admin();
   [].forEach.call(document.querySelectorAll('.cella'),function(c){var t=c.querySelector('a.tile'),g=t.getAttribute('data-g'),bozza=c.hasAttribute('data-bozza'),off=bozza?spenti.indexOf(g)<0:spenti.indexOf(g)>=0,b=c.querySelector('.int');
-    t.classList.toggle('spento',off);t.setAttribute('aria-disabled',off);
-    t.onclick=function(ev){if(off)ev.preventDefault()};
+    var u=attivo(),chiuso=!off&&!!u&&aperti(u.id).indexOf(g)<0;
+    t.classList.toggle('spento',off);t.classList.toggle('chiuso',chiuso);t.setAttribute('aria-disabled',off||chiuso);
+    [].forEach.call(t.querySelectorAll('.lucchetto'),function(x){x.remove()});
+    if(chiuso)t.insertAdjacentHTML('beforeend',LUCCHETTO);
+    /* col lucchetto del maestro aperto i giochi ancora chiusi si possono provare */
+    t.onclick=function(ev){if(off||(chiuso&&!admin()))ev.preventDefault()};
     if(b)b.remove();if(!admin())return;
     b=document.createElement('button');b.type='button';b.className='int'+(off?' off':'');b.textContent=off?'Accendi':'Spegni';
     if(g===cambiato)b.classList.add('fatto');
@@ -218,7 +246,25 @@ function chiedi(titolo,fai){
   v.querySelector('#no').onclick=function(){v.remove()};v.querySelector('#si').onclick=ok;i.onkeydown=function(ev){if(ev.key==='Enter')ok()};i.focus()}
 function apri(codice){return EJ.chiama({a:'admin',codice:codice}).then(function(){sessionStorage.setItem('ej-admin',codice);maestroTesto();interruttori()})}
 var M=document.createElement('button');M.type='button';M.className='maestro';M.hidden=true;document.body.appendChild(M);
-function maestroTesto(){M.innerHTML='<svg width="22" height="22" viewBox="0 0 60 60" aria-hidden="true"><rect x="12" y="27" width="36" height="28" rx="5" fill="#FFC300"/><path d="M19 27V18a11 11 0 0 1 22 0v9" fill="none" stroke="#F4F5E4" stroke-width="6"/></svg>'+(admin()?'Chiudi il lucchetto':'Maestro');E.hidden=M.hidden||!admin()}
+function maestroTesto(){M.innerHTML='<svg width="22" height="22" viewBox="0 0 60 60" aria-hidden="true"><rect x="12" y="27" width="36" height="28" rx="5" fill="#FFC300"/><path d="M19 27V18a11 11 0 0 1 22 0v9" fill="none" stroke="#F4F5E4" stroke-width="6"/></svg>'+(admin()?'Chiudi il lucchetto':'Maestro');E.hidden=O.hidden=M.hidden||!admin()}
+var O=document.createElement('button');O.type='button';O.className='maestro';O.hidden=true;O.textContent='Ordine dei giochi';document.body.appendChild(O);
+function riga(g,n){var t=document.querySelector('#home a.tile[data-g="'+g+'"]');
+  return '<div class="r"><b>'+n+'°</b><img src="'+t.querySelector('img').getAttribute('src')+'" alt=""><span>'+esc(t.querySelector('.nm').firstChild.textContent.trim())+'</span></div>'}
+function ordine(){var v=document.createElement('div');v.className='vel';v.setAttribute('role','dialog');v.style.overflow='auto';v.style.justifyContent='flex-start';v.style.gap='14px';v.style.padding='4vh 0';document.body.appendChild(v);
+  function disegna(){var n=0,h='<div class="q">Ordine dei giochi</div><div class="ordine"><h2>Aperti subito</h2>';
+    accesi().slice(0,SUBITO).forEach(function(g){h+=riga(g,++n)});
+    passi().forEach(function(p,k){h+='<h2>'+(k+1)+'° gioco finito: ne apre '+p.giochi.length+'</h2>';
+      p.giochi.forEach(function(g){h+=riga(g,++n)});
+      h+='<div class="quanti">'+[1,2].map(function(q){var si=p.due===(q===2);return '<button type="button" data-k="'+k+'" data-q="'+q+'" aria-pressed="'+si+'">Aprine '+q+'</button>'}).join('')+'</div>'});
+    var fuori=ORDINE.filter(function(g){return accesi().indexOf(g)<0});
+    if(fuori.length){h+='<h2>Spenti: non contano</h2>';fuori.forEach(function(g){h+=riga(g,'– ').replace('<b>– °</b>','<b>–</b>')})}
+    var giu=v.scrollTop;v.innerHTML=h+'</div><div class="btn giallo chiudi" tabindex="0">Chiudi</div>';v.scrollTop=giu;
+    var c=v.querySelector('.chiudi');c.onclick=function(){v.remove();home()};c.onkeydown=function(ev){if(ev.key==='Enter')c.onclick()};
+    [].forEach.call(v.querySelectorAll('.quanti button'),function(b){b.onclick=function(){
+      var k=+b.getAttribute('data-k'),due=b.getAttribute('data-q')==='2';if(b.getAttribute('aria-pressed')==='true')return;b.textContent='Salvo…';
+      EJ.chiama({a:'interruttore',gioco:doppio(k),acceso:!due,codice:sessionStorage.getItem('ej-admin')}).then(function(x){sv('ej-spenti',JSON.stringify(x.spenti||[]));disegna()}).catch(function(){disegna();alert('Non riesco a collegarmi')})}})}
+  disegna()}
+O.onclick=ordine;
 var E=document.createElement('button');E.type='button';E.className='maestro';E.hidden=true;E.textContent='Elenco dei bambini';document.body.appendChild(E);
 function elenco(){var cod=sessionStorage.getItem('ej-admin'),v=document.createElement('div');v.className='vel';v.setAttribute('role','dialog');v.style.overflow='auto';document.body.appendChild(v);
   function chiama(o){o.a='elenco';o.codice=cod;return EJ.chiama(o).then(disegna).catch(function(){v.querySelector('.err')&&(v.querySelector('.err').textContent='Non riesco a collegarmi')})}
@@ -245,6 +291,6 @@ sistema();home();interruttori();
 function rinfresca(){if(!document.getElementById('home').hidden&&!document.querySelector('.vel'))home()}
 addEventListener('pageshow',function(e){if(e.persisted)rinfresca()});addEventListener('storage',rinfresca);
 /* il lucchetto compare solo se l'archivio risponde; quello che non era ancora partito parte adesso */
-EJ.chiama({a:'stato'}).then(function(x){M.hidden=false;E.hidden=!admin();sv('ej-spenti',JSON.stringify(x.spenti||[]));interruttori();utenti().forEach(function(u){EJ.invia(u.id)})}).catch(function(){});
+EJ.chiama({a:'stato'}).then(function(x){M.hidden=false;E.hidden=O.hidden=!admin();sv('ej-spenti',JSON.stringify(x.spenti||[]));interruttori();utenti().forEach(function(u){EJ.invia(u.id)})}).catch(function(){});
 </script>
 </body></html>
