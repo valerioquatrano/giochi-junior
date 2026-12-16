@@ -128,8 +128,8 @@
     var x = TUTTI[gi]; return !!x && json(x[0] + q, []).length >= x[1];
   }
   function diBadge(n) {
-    var m = /^(bn-fatti|computer-fatti|ponti-fatti|robot-fatti|citta-quartiere|(?:computer|catapulta|gara|pixelart|storia|torri|rocca|alcatraz|bottiglia|corsa|treno)-finita)(?:@|$)/.exec(n);
-    return !m ? null : m[1] === 'bn-fatti' ? 'battaglia' : m[1] === 'citta-quartiere' ? 'citta' : m[1].split('-')[0];
+    var m = /^(bn-fatti|computer-fatti|ponti-fatti|robot-fatti|citta-quartiere|(?:bn|ponti|robot|computer|catapulta|gara|pixelart|storia|torri|rocca|alcatraz|bottiglia|corsa|treno)-finita)(?:@|$)/.exec(n);
+    return !m ? null : m[1] === 'bn-fatti' || m[1] === 'bn-finita' ? 'battaglia' : m[1] === 'citta-quartiere' ? 'citta' : m[1].split('-')[0];
   }
 
   /* Corsa a ostacoli non si cambia (Valerio 16/12/2026: «il gioco è già online… devi solamente darmi il badge»):
@@ -151,7 +151,7 @@
     return suonano.length > 0 || Date.now() < fineSuoni;
   }
   function annuncia(gi) {
-    if (detti[gi]) return; detti[gi] = 1;
+    if (Date.now() - (detti[gi] || 0) < 120000) return; detti[gi] = Date.now();
     var da = Date.now(), zitto = 0, t = setInterval(function () {
       zitto = parlano() ? 0 : zitto + 500;
       var passato = Date.now() - da;
@@ -187,7 +187,7 @@
     document.head.appendChild(st);
   }
   function consegna(gi) {
-    if (consegnati[gi]) return; consegnati[gi] = 1; stile();
+    if (Date.now() - (consegnati[gi] || 0) < 120000) return; consegnati[gi] = Date.now(); stile();
     var piccola = casetta(document.body), da = Date.now(), zitto = 0, t = setInterval(function () {
       zitto = parlano() ? 0 : zitto + 500;
       var passato = Date.now() - da;
