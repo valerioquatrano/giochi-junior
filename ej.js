@@ -105,7 +105,7 @@
   }
 
   /* ---------- badge: quando un'attività è finita (una regola sola, la usa anche il menu) ---------- */
-  var TUTTI = { battaglia: ['bn-fatti', 4], computer: ['computer-fatti', 10], ponti: ['ponti-fatti', 24] };
+  var TUTTI = { battaglia: ['bn-fatti', 4], computer: ['computer-fatti', 8], ponti: ['ponti-fatti', 24] };
   function finita(gi, id) {
     var q = id ? '@' + id : '';
     if (raw.get(gi + '-finita' + q)) return true;
