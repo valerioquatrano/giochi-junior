@@ -15,7 +15,7 @@
   /* indirizzo dell'archivio su Google Drive (app web di archivio-drive.gs). Vuoto = solo questo computer. */
   var ARCHIVIO = 'https://script.google.com/macros/s/AKfycbwpC6A9MKbyF810cSgtTBpUUHG-VrRM1czZtxNprzSMLsJBvnkW78nq5BpXKcfDDBbpbA/exec';
   if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) ARCHIVIO = location.origin + '/archivio';
-  var PREFISSI = { citta: 'citta-', battaglia: 'bn-', ponti: 'ponti-', computer: 'computer-', pixelart: 'pixelart-', robot: 'robot-', gara: 'gara-', catapulta: 'catapult', storia: 'storia-', torri: 'torri-', rocca: 'rocca-', alcatraz: 'alcatraz-', bottiglia: 'bottiglia-' };
+  var PREFISSI = { citta: 'citta-', battaglia: 'bn-', ponti: 'ponti-', computer: 'computer-', pixelart: 'pixelart-', robot: 'robot-', gara: 'gara-', catapulta: 'catapult', storia: 'storia-', torri: 'torri-', rocca: 'rocca-', alcatraz: 'alcatraz-', bottiglia: 'bottiglia-', corsa: 'corsa-' };
   var NOMI = Object.keys(PREFISSI).map(function (k) { return PREFISSI[k] }).join('|');
   var DI_GIOCO = new RegExp('^(' + NOMI + ')[^@]*$');          /* chiave di un gioco, senza bambino */
   var DI_BAMBINO = new RegExp('^((?:' + NOMI + ')[^@]*)@(.+)$'); /* chiave@bambino */
@@ -83,7 +83,7 @@
 
   /* ---------- gioco spento: si apre solo con il lucchetto aperto ---------- */
   var CARTELLE = { 'citta-dei-costruttori': 'citta', 'battaglia-navale': 'battaglia', 'piccoli-ingegneri': 'ponti', 'pixel-art-cartesiana': 'pixelart',
-    'come-funziona-il-computer': 'computer', 'laboratorio-dei-robot': 'robot', 'la-gara-pazza': 'gara', 'catapulte-matte': 'catapulta', 'la-storia-incacchiata': 'storia', 'torri-rotolanti': 'torri', 'rocca-stellata': 'rocca', 'fuga-da-alcatraz': 'alcatraz', 'bottiglia-motoscafo': 'bottiglia' };
+    'come-funziona-il-computer': 'computer', 'laboratorio-dei-robot': 'robot', 'la-gara-pazza': 'gara', 'catapulte-matte': 'catapulta', 'la-storia-incacchiata': 'storia', 'torri-rotolanti': 'torri', 'rocca-stellata': 'rocca', 'fuga-da-alcatraz': 'alcatraz', 'bottiglia-motoscafo': 'bottiglia', 'corsa-a-ostacoli': 'corsa' };
   var QUI = CARTELLE[location.pathname.split('/')[1]];
   if (QUI) ascolta();
   function controlla() {
@@ -115,9 +115,16 @@
     var x = TUTTI[gi]; return !!x && json(x[0] + q, []).length >= x[1];
   }
   function diBadge(n) {
-    var m = /^(bn-fatti|computer-fatti|ponti-fatti|robot-fatti|citta-quartiere|(?:catapulta|gara|pixelart|storia|torri|rocca|alcatraz|bottiglia)-finita)(?:@|$)/.exec(n);
+    var m = /^(bn-fatti|computer-fatti|ponti-fatti|robot-fatti|citta-quartiere|(?:catapulta|gara|pixelart|storia|torri|rocca|alcatraz|bottiglia|corsa)-finita)(?:@|$)/.exec(n);
     return !m ? null : m[1] === 'bn-fatti' ? 'battaglia' : m[1] === 'citta-quartiere' ? 'citta' : m[1].split('-')[0];
   }
+
+  /* Corsa a ostacoli non si cambia (Valerio 16/12/2026: «il gioco è già online… devi solamente darmi il badge»):
+     è finita quando compare la sua festa dell'ultimo livello (#win), e il badge lo consegna il menu */
+  if (QUI === 'corsa') document.addEventListener('DOMContentLoaded', function () {
+    var w = document.getElementById('win'); if (!w) return;
+    new MutationObserver(function () { if (w.classList.contains('on')) localStorage.setItem('corsa-finita', '1') }).observe(w, { attributes: true, attributeFilter: ['class'] });
+  });
 
   /* ---------- «Hai vinto il badge»: dopo la festa, quando le altre voci tacciono (Valerio 10/12/2026) ---------- */
   var suonano = [], fineSuoni = 0, ultimoSuono = 0, detti = {};
