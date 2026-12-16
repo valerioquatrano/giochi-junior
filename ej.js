@@ -22,7 +22,18 @@
 
   /* ---------- ogni bambino ha le sue chiavi, e ogni modifica va in coda per l'archivio ---------- */
   var A = raw.get('ej-attivo'), timer = null;
-  function nome(k) { return A && DI_GIOCO.test(k) ? k + '@' + A : k }
+  /* Corsa a ostacoli e Rocca Stellata salvano con nomi senza il prefisso del gioco: qui diventano del bambino e viaggiano
+     con l'archivio, senza toccare i due giochi (Valerio 16/12/2026: «tutti i giochi devono ricordarti dove sei arrivato») */
+  var ALTRI_NOMI = { 'fermaevai': 'corsa-fermaevai', 'magia-ec-done': 'rocca-done', 'magia-ec-tut': 'rocca-tut' };
+  function nome(k) {
+    if (!A) return k;
+    var a = ALTRI_NOMI[k];
+    if (!a) return DI_GIOCO.test(k) ? k + '@' + A : k;
+    var n = a + '@' + A, vecchio = g.call(LS, k);
+    /* quello salvato prima, uno solo per computer, passa al primo bambino che apre */
+    if (vecchio !== null) { r.call(LS, k); if (g.call(LS, n) === null) { s.call(LS, n, vecchio); segna(n) } }
+    return n;
+  }
   function segna(k) {
     var m = DI_BAMBINO.exec(k); if (!m) return;
     var t = json('ej-t@' + m[2], {}), d = json('ej-d@' + m[2], {});
@@ -110,12 +121,14 @@
     var q = id ? '@' + id : '';
     if (raw.get(gi + '-finita' + q)) return true;
     if (gi === 'robot') return +raw.get('robot-fatti@' + (id || 'ospite')) >= 20;
+    /* chi aveva già superato tutti i livelli di Corsa a ostacoli prima del badge ce l'ha */
+    if (gi === 'corsa') { var c = json('corsa-fermaevai' + q, {}).b || []; return c.length >= 11 && c.every(Boolean) }
     /* la Città non ha un ultimo livello: finiti i 6 quadri del muratore e i 3 del fornaio */
     if (gi === 'citta') { var st = json('citta-quartiere' + q, {}).stelle || {}; return Object.keys(st).filter(function (k) { return /^[mf]\d+$/.test(k) }).length >= 9 }
     var x = TUTTI[gi]; return !!x && json(x[0] + q, []).length >= x[1];
   }
   function diBadge(n) {
-    var m = /^(bn-fatti|computer-fatti|ponti-fatti|robot-fatti|citta-quartiere|(?:catapulta|gara|pixelart|storia|torri|rocca|alcatraz|bottiglia|corsa)-finita)(?:@|$)/.exec(n);
+    var m = /^(bn-fatti|computer-fatti|ponti-fatti|robot-fatti|citta-quartiere|(?:computer|catapulta|gara|pixelart|storia|torri|rocca|alcatraz|bottiglia|corsa)-finita)(?:@|$)/.exec(n);
     return !m ? null : m[1] === 'bn-fatti' ? 'battaglia' : m[1] === 'citta-quartiere' ? 'citta' : m[1].split('-')[0];
   }
 
@@ -127,11 +140,11 @@
   });
 
   /* ---------- «Hai vinto il badge»: dopo la festa, quando le altre voci tacciono (Valerio 10/12/2026) ---------- */
-  var suonano = [], fineSuoni = 0, ultimoSuono = 0, detti = {};
+  var suonano = [], fineSuoni = 0, ultimoSuono = 0, detti = {}, musiche = [], motori = [];
   function ascolta() {
     var M = window.HTMLMediaElement, B = window.AudioBufferSourceNode;
-    if (M) { var play = M.prototype.play; M.prototype.play = function () { ultimoSuono = Date.now(); if (!this.loop && suonano.indexOf(this) < 0) suonano.push(this); return play.apply(this, arguments) } }
-    if (B) { var via = B.prototype.start; B.prototype.start = function (q) { if (!this.loop && this.buffer) { ultimoSuono = Date.now(); fineSuoni = Math.max(fineSuoni, ultimoSuono + this.buffer.duration * 1000) } return via.apply(this, arguments) } }
+    if (M) { var play = M.prototype.play; M.prototype.play = function () { ultimoSuono = Date.now(); var dove = this.loop ? musiche : suonano; if (dove.indexOf(this) < 0) dove.push(this); return play.apply(this, arguments) } }
+    if (B) { var via = B.prototype.start; B.prototype.start = function (q) { if (this.context && motori.indexOf(this.context) < 0) motori.push(this.context); if (!this.loop && this.buffer) { ultimoSuono = Date.now(); fineSuoni = Math.max(fineSuoni, ultimoSuono + this.buffer.duration * 1000) } return via.apply(this, arguments) } }
   }
   function parlano() {
     suonano = suonano.filter(function (a) { return !a.paused && !a.ended && !a.loop });
@@ -145,11 +158,68 @@
       if ((passato >= 5000 && zitto >= 4000) || passato >= 90000) { clearInterval(t); if (window.BADGE) mostra(gi); else carica(function () { mostra(gi) }) }
     }, 500);
   }
+  /* ---------- consegna: casetta subito, poi il video di Einstein (Valerio 16/12/2026: «La consegna di Einstein è fondamentale,
+     ci deve sempre essere» · «quando finisce il gioco mi devi dare la possibilità di tornare alla home della griglia») ---------- */
+  var disegnata = window.PREMIAZIONE, consegnati = {};
+  function conConsegna(b, base) { var si = disegnata.apply(this, arguments); if (si) consegna(b[0]); return si }
+  try { Object.defineProperty(window, 'PREMIAZIONE', { configurable: true, get: function () { return disegnata ? conConsegna : undefined }, set: function (f) { disegnata = f === conConsegna ? disegnata : f } }) } catch (e) {}
+  var CASA = '<svg width="58" height="52" viewBox="0 0 58 52" aria-hidden="true"><path d="M5 26L29 6L53 26M12 22V46H46V22M24 46V32H34V46" fill="none" stroke="#2C2C2C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var FERMA = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'touchstart', 'touchend'];
+  function fermaClic(el) { FERMA.forEach(function (e) { el.addEventListener(e, function (x) { x.stopPropagation() }) }) }
+  function casetta(dentro) {
+    var c = document.createElement('button'); c.type = 'button'; c.className = 'ej-casa'; c.setAttribute('aria-label', 'Torna ai giochi'); c.innerHTML = CASA;
+    fermaClic(c); c.onclick = function () { location.href = BASE }; dentro.appendChild(c); return c;
+  }
+  function stile() {
+    if (document.getElementById('ej-stile')) return;
+    var st = document.createElement('style'); st.id = 'ej-stile';
+    st.textContent = '.ej-casa{background:#FFC300;border:5px solid #F4F5E4;border-radius:22px;padding:6px 16px;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.5);line-height:0}'
+      + 'body>.ej-casa{position:fixed;left:12px;top:12px;z-index:2147483646}'
+      + '#ej-video{position:fixed;inset:0;z-index:2147483647;background:#2C2C2C;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh}'
+      + '#ej-video video{width:min(1100px,94vw);height:min(72vh,53vw);background:#000;border:6px solid #FFC300;border-radius:18px}'
+      + '#ej-video .sotto{display:flex;gap:44px;align-items:center}'
+      + '#ej-video .ej-casa{padding:12px 46px}#ej-video .ej-casa.ora{animation:ejl 1.1s infinite alternate}'
+      + '#ej-video .torna{background:none;border:4px solid #F4F5E4;border-radius:18px;padding:8px 18px;cursor:pointer;line-height:0}'
+      /* lo stile dei bottoni di un gioco (Torri) non deve spostare o sovrapporre casetta e freccia */
+      + '#ej-video .sotto>button{position:static!important;margin:0!important;transform:none!important;width:auto!important;height:auto!important;min-width:0!important;flex:0 0 auto}'
+      + '#ej-video video{position:static!important;transform:none!important}'
+      + '@keyframes ejl{to{box-shadow:0 0 34px 12px #FFC300}}';
+    document.head.appendChild(st);
+  }
+  function consegna(gi) {
+    if (consegnati[gi]) return; consegnati[gi] = 1; stile();
+    var piccola = casetta(document.body), da = Date.now(), zitto = 0, t = setInterval(function () {
+      zitto = parlano() ? 0 : zitto + 500;
+      var passato = Date.now() - da;
+      if ((passato >= 12000 && zitto >= 3000 && !document.getElementById('ej-badge')) || (passato >= 45000 && !document.getElementById('ej-badge'))) { clearInterval(t); piccola.remove(); einstein(gi) }
+    }, 500);
+    window.EJ.consegnaOra = function () { clearInterval(t); piccola.remove(); einstein(gi) };
+  }
+  function einstein(gi) {
+    if (document.getElementById('ej-video')) return; stile();
+    var muto = Date.now() - ultimoSuono > 90000;
+    var ferme = musiche.filter(function (m) { return !m.paused }); ferme.forEach(function (m) { m.pause() });
+    var sospesi = motori.filter(function (c) { return c.state === 'running' && c.suspend }); sospesi.forEach(function (c) { c.suspend() });
+    var v = document.createElement('div'); v.id = 'ej-video'; v.setAttribute('role', 'dialog');
+    v.innerHTML = '<video playsinline controls></video><div class="sotto"></div>';
+    var film = v.querySelector('video'), sotto = v.querySelector('.sotto'), casa = casetta(sotto);
+    var torna = document.createElement('button'); torna.type = 'button'; torna.className = 'torna'; torna.setAttribute('aria-label', 'Torna al gioco');
+    torna.innerHTML = '<svg width="44" height="36" viewBox="0 0 56 44" aria-hidden="true"><path d="M6 22H46M30 6L46 22L30 38" fill="none" stroke="#F4F5E4" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    sotto.appendChild(torna);
+    torna.onclick = function () { film.pause(); v.remove(); ferme.forEach(function (m) { m.play().catch(function () {}) }); sospesi.forEach(function (c) { c.resume() }); casetta(document.body) };
+    fermaClic(v);
+    function finito() { casa.classList.add('ora') }
+    film.onended = finito; film.onerror = finito;
+    document.body.appendChild(v);
+    film.muted = muto; film.src = BASE + 'video/' + gi + '.mp4';
+    film.play().catch(function () {});
+  }
   function carica(poi) { var x = document.createElement('script'); x.src = BASE + 'badge.js'; x.onload = poi; document.head.appendChild(x) }
   function mostra(gi) {
     var b = (window.BADGE || []).filter(function (x) { return x[0] === gi })[0]; if (!b) return;
     /* premiazione disegnata dal gioco, nel suo stile (Valerio 12/12/2026): PREMIAZIONE(badge, indirizzo delle voci) → true se la fa lui */
     if (window.PREMIAZIONE && window.PREMIAZIONE(b, BASE)) return;
+    stile();
     var v =document.createElement('div'); v.id = 'ej-badge'; v.setAttribute('role', 'dialog');
     v.innerHTML = '<style>#ej-badge{position:fixed;inset:0;z-index:2147483647;background:rgba(44,44,44,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;font:900 34px "Segoe UI",sans-serif;color:#F4F5E4;text-align:center;padding:16px}'
       + '#ej-badge svg.competenza{width:min(620px,88vw);max-height:52vh;aspect-ratio:148/96;border:7px solid #FFC300;border-radius:22px;animation:ejb .6s ease-out}'
@@ -162,8 +232,9 @@
     document.body.appendChild(v);
     /* se il gioco è muto (nessun suono nell'ultimo minuto e mezzo) resta zitto anche l'annuncio */
     var voce = null; if (Date.now() - ultimoSuono < 90000) { voce = new Audio(BASE + 'voci/badge-' + gi + '.mp3'); voce.play().catch(function () {}) }
-    v.querySelector('button').onclick = function () { if (voce) voce.pause(); v.remove() };
+    v.querySelector('button').onclick = function () { if (voce) voce.pause(); v.remove(); einstein(gi) };
+    casetta(v).style.cssText = 'position:absolute;left:12px;top:12px';
   }
 
-  window.EJ = { v: 1, finita: finita, attivo: A, archivio: !!ARCHIVIO, raw: raw, json: json, chiama: chiama, invia: invia, scarica: scarica, stato: stato, segna: segna, prefissi: PREFISSI };
+  window.EJ = { v: 1, consegna: consegna, finita: finita, attivo: A, archivio: !!ARCHIVIO, raw: raw, json: json, chiama: chiama, invia: invia, scarica: scarica, stato: stato, segna: segna, prefissi: PREFISSI };
 })();
