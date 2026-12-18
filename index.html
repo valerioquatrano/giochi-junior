@@ -137,8 +137,11 @@ var ORDINE=['battaglia','ponti','computer','robot','catapulta','pixelart','citta
 var CODICI=ORDINE.slice();
 /* ogni gioco nuovo messo nel menu entra da solo in fondo all'ordine (Valerio 18/12/2026: «quando accendo un gioco deve apparirmi automaticamente») */
 [].forEach.call(document.querySelectorAll('a.tile[data-g]'),function(t){var g=t.getAttribute('data-g');if(CODICI.indexOf(g)<0)CODICI.push(g)});ORDINE=CODICI.slice();
-function codici(){return EJ.json('ej-spenti',[]).filter(function(x){return /^ord[a-z]+$/.test(x)})}
-function scelto(){var c=codici().pop(),L=[];if(c)c.slice(3).split('').forEach(function(l){var g=CODICI[l.charCodeAt(0)-97];if(g&&L.indexOf(g)<0)L.push(g)});
+function codici(){return EJ.json('ej-spenti',[]).filter(function(x){return /^(ord|seq)[a-z]+$/.test(x)})}
+/* l'archivio accetta nomi di 20 lettere al massimo: l'ordine si spezza in pezzi «seq» + numero + 14 lettere (Valerio 18/12/2026: con 19 giochi il salvataggio dava «Non riesco a collegarmi») */
+function pezzi(lettere){var P=[];for(var i=0;i*14<lettere.length;i++)P.push('seq'+String.fromCharCode(97+i)+lettere.slice(i*14,i*14+14));return P}
+function sequenza(){var q=codici().filter(function(x){return x.slice(0,3)==='seq'}).sort();if(q.length)return q.map(function(x){return x.slice(4)}).join('');var o=codici().pop();return o?o.slice(3):''}
+function scelto(){var c=sequenza(),L=[];if(c)c.split('').forEach(function(l){var g=CODICI[l.charCodeAt(0)-97];if(g&&L.indexOf(g)<0)L.push(g)});
   return L.concat(CODICI.filter(function(g){return L.indexOf(g)<0}))}
 function accesi(){var spenti=EJ.json('ej-spenti',[]);ORDINE=scelto();
   return ORDINE.filter(function(g){var bozza=!!document.querySelector('.cella[data-bozza] a.tile[data-g="'+g+'"]');return bozza?spenti.indexOf(g)>=0:spenti.indexOf(g)<0})}
@@ -322,10 +325,10 @@ function riga(g,n){var t=document.querySelector('#home a.tile[data-g="'+g+'"]');
   return '<div class="r" data-g="'+g+'"><b>'+n+'°</b><img src="'+t.querySelector('img').getAttribute('src')+'" alt=""><span>'+esc(t.querySelector('.nm').firstChild.textContent.trim())+'</span>'+(n==='– '?'':'<span class="sposta">'+[['su','Sposta prima','M6 20L18 8L30 20'],['giu','Sposta dopo','M6 8L18 20L30 8']].map(function(f){return '<button type="button" data-v="'+f[0]+'" aria-label="'+f[1]+'"><svg width="36" height="28" viewBox="0 0 36 28"><path d="'+f[2]+'" fill="none" stroke="#2C2C2C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'}).join('')+'</span>')+'</div>'}
 function ordine(){var v=document.createElement('div');v.className='vel';v.setAttribute('role','dialog');v.style.overflow='auto';v.style.justifyContent='flex-start';v.style.gap='14px';v.style.padding='4vh 0';document.body.appendChild(v);
   var bozza=null; /* ordine spostato e non ancora salvato */
-  function salva(){var nuovo='ord'+bozza.map(function(g){return String.fromCharCode(97+CODICI.indexOf(g))}).join(''),vecchi=codici().filter(function(x){return x!==nuovo});
+  function salva(){var nuovi=pezzi(bozza.map(function(g){return String.fromCharCode(97+CODICI.indexOf(g))}).join('')),vecchi=codici().filter(function(x){return nuovi.indexOf(x)<0});
     function manda(nome,acceso){return EJ.chiama({a:'interruttore',gioco:nome,acceso:acceso,codice:sessionStorage.getItem('ej-admin')}).then(function(x){sv('ej-spenti',JSON.stringify(x.spenti||[]))})}
     var s=v.querySelector('.salva');s.textContent='Salvo…';s.disabled=true;
-    vecchi.reduce(function(p,x){return p.then(function(){return manda(x,true)})},manda(nuovo,false))
+    vecchi.reduce(function(p,x){return p.then(function(){return manda(x,true)})},nuovi.reduce(function(p,x){return p.then(function(){return manda(x,false)})},Promise.resolve()))
       .then(function(){bozza=null;disegna()}).catch(function(){disegna();alert('Non riesco a collegarmi')})}
   function disegna(){if(bozza)ORDINE=bozza.slice();var spenti=EJ.json('ej-spenti',[]);
     /* con una bozza la finestra mostra la bozza, non l'ordine salvato */
