@@ -15,7 +15,7 @@
   /* indirizzo dell'archivio su Google Drive (app web di archivio-drive.gs). Vuoto = solo questo computer. */
   var ARCHIVIO = 'https://script.google.com/macros/s/AKfycbwpC6A9MKbyF810cSgtTBpUUHG-VrRM1czZtxNprzSMLsJBvnkW78nq5BpXKcfDDBbpbA/exec';
   if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) ARCHIVIO = location.origin + '/archivio';
-  var PREFISSI = { citta: 'citta-', battaglia: 'bn-', ponti: 'ponti-', computer: 'computer-', pixelart: 'pixelart-', robot: 'robot-', gara: 'gara-', catapulta: 'catapult', storia: 'storia-', torri: 'torri-', rocca: 'rocca-', alcatraz: 'alcatraz-', bottiglia: 'bottiglia-', corsa: 'corsa-', treno: 'treno', rami: 'rami-', uova: 'uova-', scarico: 'scarico-' };
+  var PREFISSI = { citta: 'citta-', battaglia: 'bn-', ponti: 'ponti-', computer: 'computer-', pixelart: 'pixelart-', robot: 'robot-', gara: 'gara-', catapulta: 'catapult', storia: 'storia-', torri: 'torri-', rocca: 'rocca-', alcatraz: 'alcatraz-', bottiglia: 'bottiglia-', corsa: 'corsa-', treno: 'treno', rami: 'rami-', uova: 'uova-', scarico: 'scarico-', robottino: 'robottino-' };
   var NOMI = Object.keys(PREFISSI).map(function (k) { return PREFISSI[k] }).join('|');
   var DI_GIOCO = new RegExp('^(' + NOMI + ')[^@]*$');          /* chiave di un gioco, senza bambino */
   var DI_BAMBINO = new RegExp('^((?:' + NOMI + ')[^@]*)@(.+)$'); /* chiave@bambino */
@@ -94,14 +94,14 @@
 
   /* ---------- gioco spento: si apre solo con il lucchetto aperto ---------- */
   var CARTELLE = { 'citta-dei-costruttori': 'citta', 'battaglia-navale': 'battaglia', 'piccoli-ingegneri': 'ponti', 'pixel-art-cartesiana': 'pixelart',
-    'come-funziona-il-computer': 'computer', 'laboratorio-dei-robot': 'robot', 'la-gara-pazza': 'gara', 'catapulte-matte': 'catapulta', 'la-storia-incacchiata': 'storia', 'torri-rotolanti': 'torri', 'rocca-stellata': 'rocca', 'fuga-da-alcatraz': 'alcatraz', 'bottiglia-motoscafo': 'bottiglia', 'corsa-a-ostacoli': 'corsa', 'il-treno-che-vola': 'treno', 'rami-code': 'rami', 'uova-di-dino-pazze': 'uova', 'robot-scarico': 'scarico' };
+    'come-funziona-il-computer': 'computer', 'laboratorio-dei-robot': 'robot', 'la-gara-pazza': 'gara', 'catapulte-matte': 'catapulta', 'la-storia-incacchiata': 'storia', 'torri-rotolanti': 'torri', 'rocca-stellata': 'rocca', 'fuga-da-alcatraz': 'alcatraz', 'bottiglia-motoscafo': 'bottiglia', 'corsa-a-ostacoli': 'corsa', 'il-treno-che-vola': 'treno', 'rami-code': 'rami', 'uova-di-dino-pazze': 'uova', 'robot-scarico': 'scarico', 'robottino-sparabolle': 'robottino' };
   var QUI = CARTELLE[location.pathname.split('/')[1]];
   if (QUI) ascolta();
   function controlla() {
     var aperto = false; try { aperto = !!sessionStorage.getItem('ej-admin') } catch (e) {}
     var chiuso = json('ej-spenti', []).indexOf(QUI) >= 0;
     /* gioco in bozza (data-bozza nel menu): è il contrario, sta nell'elenco quando il maestro lo ha ACCESO (12/12/2026: Torri si apriva e tornava al menu) */
-    if (['torri', 'rami', 'uova', 'scarico'].indexOf(QUI) >= 0) chiuso = !chiuso;
+    if (['torri', 'rami', 'uova', 'scarico', 'robottino'].indexOf(QUI) >= 0) chiuso = !chiuso;
     if (QUI && !aperto && chiuso) location.replace('/giochi-junior/');
   }
   function stato() {
@@ -116,7 +116,7 @@
   }
 
   /* ---------- badge: quando un'attività è finita (una regola sola, la usa anche il menu) ---------- */
-  var TUTTI = { battaglia: ['bn-fatti', 4], computer: ['computer-fatti', 8], ponti: ['ponti-fatti', 24] };
+  var TUTTI = { battaglia: ['bn-fatti', 4], computer: ['computer-fatti', 8], ponti: ['ponti-fatti', 17] };
   function finita(gi, id) {
     var q = id ? '@' + id : '';
     if (raw.get(gi + '-finita' + q)) return true;
@@ -128,7 +128,7 @@
     var x = TUTTI[gi]; return !!x && json(x[0] + q, []).length >= x[1];
   }
   function diBadge(n) {
-    var m = /^(bn-fatti|computer-fatti|ponti-fatti|robot-fatti|citta-quartiere|(?:bn|ponti|robot|computer|catapulta|gara|pixelart|storia|torri|rocca|alcatraz|bottiglia|corsa|treno|rami|uova|scarico)-finita)(?:@|$)/.exec(n);
+    var m = /^(bn-fatti|computer-fatti|ponti-fatti|robot-fatti|citta-quartiere|(?:bn|ponti|robot|computer|catapulta|gara|pixelart|storia|torri|rocca|alcatraz|bottiglia|corsa|treno|rami|uova|scarico|robottino)-finita)(?:@|$)/.exec(n);
     return !m ? null : m[1] === 'bn-fatti' || m[1] === 'bn-finita' ? 'battaglia' : m[1] === 'citta-quartiere' ? 'citta' : m[1].split('-')[0];
   }
 
@@ -235,6 +235,42 @@
     v.querySelector('button').onclick = function () { if (voce) voce.pause(); v.remove(); einstein(gi) };
     casetta(v).style.cssText = 'position:absolute;left:12px;top:12px';
   }
+
+  /* ---------- casetta SEMPRE presente in ogni gioco, per tornare alla griglia (Valerio 19/12/2026: «è impossibile in questo momento…
+     in tutti i giochi deve essere così… non è possibile che i bambini poi devono chiedere a me di tornare sulla griglia»).
+     Solo disegni, nessuna scritta. Un tocco apre «Vuoi uscire?» con due grandi pulsanti (resta / esci): chi tocca per sbaglio non perde la partita.
+     Il gioco può avere la sua casetta (Battaglia navale: #casa): allora questa non compare. ---------- */
+  function casaSempre() {
+    if (!QUI || document.getElementById('ej-home') || window.EJ_HOME_PROPRIA) return;
+    stile();
+    var st = document.createElement('style'); st.id = 'ej-home-stile';
+    st.textContent = '#ej-home{position:fixed;left:10px;bottom:10px;z-index:2147483000;width:54px;height:54px;border-radius:50%;background:#FFC300;border:4px solid #2C2C2C;box-shadow:0 4px 0 #2C2C2C;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:.92;touch-action:manipulation}'
+      + '#ej-home svg{width:30px;height:30px}'
+      + '#ej-esci{position:fixed;inset:0;z-index:2147483500;background:rgba(44,44,44,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5vh}'
+      + '#ej-esci .grande{width:min(150px,30vw);height:min(150px,30vw);border-radius:50%;border:8px solid #F4F5E4;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}'
+      + '#ej-esci .resta{background:#FFC300;animation:ejl 1.1s infinite alternate}#ej-esci .esci{background:#F4F5E4}'
+      + '#ej-esci .due{display:flex;gap:min(70px,8vw)}';
+    document.head.appendChild(st);
+    var cs = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 20L20 6l15 14" fill="none" stroke="#2C2C2C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 18v16h20V18" fill="#fff" stroke="#2C2C2C" stroke-width="4" stroke-linejoin="round"/><rect x="17" y="24" width="7" height="10" fill="#2C2C2C"/></svg>';
+    /* dove sta già un altro comando del gioco (volume in basso a sinistra nei Ponti, coordinate nella Città) la casetta si sposta di fianco */
+    var SPOSTA = { ponti: 80, citta: 282 };
+    if (SPOSTA[QUI]) st.textContent += '#ej-home{left:' + SPOSTA[QUI] + 'px}';
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'ej-home'; b.setAttribute('aria-label', 'Torna ai giochi'); b.innerHTML = cs; fermaClic(b);
+    b.onclick = function () {
+      if (document.getElementById('ej-esci')) return;
+      var d = document.createElement('div'); d.id = 'ej-esci'; d.setAttribute('role', 'alertdialog');
+      d.innerHTML = '<svg width="150" height="150" viewBox="0 0 40 40" aria-hidden="true"><path d="M5 20L20 6l15 14" fill="none" stroke="#F4F5E4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 18v16h20V18" fill="#F4F5E4" stroke="#F4F5E4" stroke-width="3" stroke-linejoin="round"/><rect x="17" y="24" width="7" height="10" fill="#2C2C2C"/></svg>'
+        + '<div class="due"><button type="button" class="grande esci" aria-label="Esci ai giochi"><svg width="90" height="70" viewBox="0 0 110 86" aria-hidden="true"><path d="M6 42L28 20l22 22" fill="none" stroke="#2C2C2C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 40v34h32V40" fill="#fff" stroke="#2C2C2C" stroke-width="5" stroke-linejoin="round"/><path d="M62 44H100M86 28l16 16-16 16" fill="none" stroke="#2C2C2C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
+        + '<button type="button" class="grande resta" aria-label="Resta nel gioco"><svg width="70" height="70" viewBox="0 0 60 60" aria-hidden="true"><path d="M18 8L50 30L18 52Z" fill="#2C2C2C" stroke="#2C2C2C" stroke-width="6" stroke-linejoin="round"/></svg></button></div>';
+      fermaClic(d); document.body.appendChild(d);
+      d.querySelector('.resta').onclick = function () { d.remove() };
+      d.querySelector('.esci').onclick = function () { location.href = BASE };
+    };
+    document.body.appendChild(b);
+    /* mentre c'è la consegna di Einstein (ha la sua casetta) o la premiazione, questa si nasconde */
+    setInterval(function () { b.style.display = document.getElementById('ej-video') ? 'none' : 'flex' }, 400);
+  }
+  if (QUI) { if (document.body) casaSempre(); else document.addEventListener('DOMContentLoaded', casaSempre); setTimeout(casaSempre, 1500) }
 
   window.EJ = { v: 1, consegna: consegna, finita: finita, attivo: A, archivio: !!ARCHIVIO, raw: raw, json: json, chiama: chiama, invia: invia, scarica: scarica, stato: stato, segna: segna, prefissi: PREFISSI };
 })();
