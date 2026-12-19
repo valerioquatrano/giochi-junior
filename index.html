@@ -161,6 +161,8 @@ function parte(g,id){var q='@'+id,lista={battaglia:['bn-fatti',4],ponti:['ponti-
   if(lista){n=EJ.json(lista[0]+q,[]).length;t=lista[1]}
   else if(g==='robot'){n=+EJ.raw.get('robot-fatti'+q)||0;t=20}
   else if(g==='citta'){var st=EJ.json('citta-quartiere'+q,{}).stelle||{};n=Object.keys(st).filter(function(k){return /^[mf]\d+$/.test(k)}).length;t=9}
+  else if({storia:1,gara:1,catapulta:1,pixelart:1}[g]){/* giochi che salvano il livello a cui sei arrivato (Valerio 19/12/2026: «la percentuale fatta deve stare a tutti quanti») */
+    var LV={storia:['storia-liv',24],gara:['gara-liv',12],catapulta:['catapulta-liv',12],pixelart:['pixelart-liv',8]}[g];n=+EJ.raw.get(LV[0]+q)||0;t=LV[1]}
   else return null;
   return Math.min(1,n/t)}
 /* soglie (Valerio 13/12/2026): dal 75% «Manca poco!», dal 65% «Ci siamo quasi!» */
@@ -253,12 +255,12 @@ function scelta(){
         if(!V.some(function(x){return x.id===u.id})){V.push({id:u.id,nome:u.nome,cognome:u.cognome,segno:u.segno,segnoNome:SEGNI[u.segno][0]});sv('ej-utenti',JSON.stringify(V))}
         entra(u.id)}e.onclick=f;e.onkeydown=function(ev){if(ev.key==='Enter')f()}});
     var n=document.getElementById('nuovo');n.onclick=nuovo;n.onkeydown=function(ev){if(ev.key==='Enter')nuovo()}}
-  function unisci(online){var L=online.slice();utenti().forEach(function(u){if(!L.some(function(x){return x.id===u.id}))L.push(u)});
+  function unisci(online){var L=online.filter(function(b){return String(b.nome).toLowerCase()!=='prova'});utenti().forEach(function(u){if(String(u.nome).toLowerCase()!=='prova'&&!L.some(function(x){return x.id===u.id}))L.push(u)});
     L.sort(function(a,b){return (a.cognome+' '+a.nome).toLowerCase()<(b.cognome+' '+b.nome).toLowerCase()?-1:1});return L}
   var vecchio=[];try{vecchio=JSON.parse(ls('ej-elenco')||'[]')}catch(e){}
   disegna(unisci(vecchio));
   if(EJ.archivio)EJ.chiama({a:'bambini'}).then(function(x){if(!x.bambini)return;
-    var L=x.bambini.filter(function(b){return b.nome&&b.id!=='ospite'}).map(function(b){return {id:b.id,nome:b.nome,cognome:b.cognome,segno:indiceSegno(b.segno)}});sv('ej-elenco',JSON.stringify(L));
+    var L=x.bambini.filter(function(b){return b.nome&&b.id!=='ospite'&&String(b.nome).toLowerCase()!=='prova'}).map(function(b){return {id:b.id,nome:b.nome,cognome:b.cognome,segno:indiceSegno(b.segno)}});sv('ej-elenco',JSON.stringify(L));
     if(A.querySelector('.vela'))disegna(unisci(L))}).catch(function(){});
 }
 function nuovo(){
