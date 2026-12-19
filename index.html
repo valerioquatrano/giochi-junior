@@ -241,13 +241,24 @@ function entra(id){utenti().forEach(function(u){if(u.id!==id)EJ.invia(u.id)});/*
 function conferma(domanda,ok){var v=document.createElement('div');v.className='vel';v.setAttribute('role','alertdialog');v.innerHTML='<div class="q">'+domanda+'</div><div class="bb"><div class="btn giallo" tabindex="0" id="no">NO</div><div class="btn rosso" tabindex="0" id="si">SÌ</div></div>';document.body.appendChild(v);
   function a(id,f){var e=v.querySelector(id);e.onclick=f;e.onkeydown=function(ev){if(ev.key==='Enter'||ev.key===' ')f()}}
   a('#no',function(){v.remove()});a('#si',function(){v.remove();ok()});v.querySelector('#no').focus()}
+function indiceSegno(nome){for(var i=0;i<SEGNI.length;i++)if(SEGNI[i][0]===nome)return i;return 0}
+/* tutti i bambini dell'archivio sono qui, su qualsiasi computer: il bambino tocca il suo nome (Valerio 19/12/2026: «tutti gli utenti esistenti stiano qui… deve essere online») */
 function scelta(){
-  document.getElementById('home').hidden=true;var A=document.getElementById('app'),U=utenti();
-  var h='<div class="vela">';U.forEach(function(u,i){h+='<div class="bimbo" tabindex="0" data-i="'+i+'">'+svg(u.segno,90)+esc(u.nome)+' '+esc(u.cognome)+'</div>'});
-  h+='<div class="bimbo nuovo" tabindex="0" id="nuovo"><svg width="90" height="90" viewBox="0 0 60 60"><path d="M30 8V52M8 30H52" stroke="#2C2C2C" stroke-width="9" stroke-linecap="round"/></svg>Scrivi il tuo nome</div></div>';
-  A.innerHTML=h;
-  [].forEach.call(A.querySelectorAll('[data-i]'),function(e){function f(){entra(U[+e.getAttribute('data-i')].id)}e.onclick=f;e.onkeydown=function(ev){if(ev.key==='Enter')f()}});
-  var n=document.getElementById('nuovo');n.onclick=nuovo;n.onkeydown=function(ev){if(ev.key==='Enter')nuovo()};
+  document.getElementById('home').hidden=true;var A=document.getElementById('app');
+  function disegna(L){var h='<div class="vela">';L.forEach(function(u,i){h+='<div class="bimbo" tabindex="0" data-i="'+i+'">'+svg(u.segno,90)+esc(u.nome)+' '+esc(u.cognome)+'</div>'});
+    h+='<div class="bimbo nuovo" tabindex="0" id="nuovo"><svg width="90" height="90" viewBox="0 0 60 60"><path d="M30 8V52M8 30H52" stroke="#2C2C2C" stroke-width="9" stroke-linecap="round"/></svg>Scrivi il tuo nome</div></div>';
+    A.innerHTML=h;
+    [].forEach.call(A.querySelectorAll('[data-i]'),function(e){function f(){var u=L[+e.getAttribute('data-i')],V=utenti();
+        if(!V.some(function(x){return x.id===u.id})){V.push({id:u.id,nome:u.nome,cognome:u.cognome,segno:u.segno,segnoNome:SEGNI[u.segno][0]});sv('ej-utenti',JSON.stringify(V))}
+        entra(u.id)}e.onclick=f;e.onkeydown=function(ev){if(ev.key==='Enter')f()}});
+    var n=document.getElementById('nuovo');n.onclick=nuovo;n.onkeydown=function(ev){if(ev.key==='Enter')nuovo()}}
+  function unisci(online){var L=online.slice();utenti().forEach(function(u){if(!L.some(function(x){return x.id===u.id}))L.push(u)});
+    L.sort(function(a,b){return (a.cognome+' '+a.nome).toLowerCase()<(b.cognome+' '+b.nome).toLowerCase()?-1:1});return L}
+  var vecchio=[];try{vecchio=JSON.parse(ls('ej-elenco')||'[]')}catch(e){}
+  disegna(unisci(vecchio));
+  if(EJ.archivio)EJ.chiama({a:'bambini'}).then(function(x){if(!x.bambini)return;
+    var L=x.bambini.filter(function(b){return b.nome&&b.id!=='ospite'}).map(function(b){return {id:b.id,nome:b.nome,cognome:b.cognome,segno:indiceSegno(b.segno)}});sv('ej-elenco',JSON.stringify(L));
+    if(A.querySelector('.vela'))disegna(unisci(L))}).catch(function(){});
 }
 function nuovo(){
   var A=document.getElementById('app'),s=0,h='<div class="form"><label for="nm">Nome</label><input id="nm" autocomplete="off" maxlength="30"><label for="cg">Cognome</label><input id="cg" autocomplete="off" maxlength="30"><label>Il tuo segno</label><div class="segni">';
@@ -264,7 +275,10 @@ function nuovo(){
     function dentro(){var V=utenti();V.push({id:id,nome:n,cognome:c,segno:s,segnoNome:SEGNI[s][0]});sv('ej-utenti',JSON.stringify(V));entra(id)}
     if(!EJ.archivio)return dentro();
     er.textContent='Un momento…';
-    EJ.chiama({a:'iscritto',id:id}).then(function(x){if(x.ok)return dentro();var id2=chiave(c,n);if(id2===id){er.textContent='Non ti trovo. Chiama l\'insegnante.';return}/* magari ha scritto prima il cognome */return EJ.chiama({a:'iscritto',id:id2}).then(function(y){if(y.ok){var t=n;n=c;c=t;id=id2;dentro()}else er.textContent='Non ti trovo. Chiama l\'insegnante.'})})
+    function nonTrovato(){/* col lucchetto del maestro aperto il nuovo bambino viene aggiunto all'elenco (Valerio 19/12/2026: «non mi fai creare nuovi utenti») */
+      if(!admin()){er.textContent='Non ti trovo. Chiama l\'insegnante.';return}
+      EJ.chiama({a:'elenco',fai:'aggiungi',id:id,nome:n,cognome:c,codice:sessionStorage.getItem('ej-admin')}).then(function(){dentro()}).catch(function(){er.textContent='Non riesco ad aggiungerlo. Riprova.'})}
+    EJ.chiama({a:'iscritto',id:id}).then(function(x){if(x.ok)return dentro();var id2=chiave(c,n);if(id2===id)return nonTrovato();/* magari ha scritto prima il cognome */return EJ.chiama({a:'iscritto',id:id2}).then(function(y){if(y.ok){var t=n;n=c;c=t;id=id2;dentro()}else nonTrovato()})})
       .catch(function(){er.textContent='Non riesco a collegarmi. Chiama l\'insegnante.'})}
   document.getElementById('ok').onclick=ok;document.getElementById('cg').onkeydown=function(ev){if(ev.key==='Enter')ok()};document.getElementById('nm').focus()}
 function home(){
