@@ -114,7 +114,6 @@ a.tile.chiuso .im,a.tile.chiuso .nm{filter:grayscale(1);opacity:.45}
   <div class="cella"><a class="tile" data-g="gara" href="https://valerioquatrano.github.io/la-gara-pazza/"><div class="im"><img src="img/gara.jpg" alt=""></div><div class="nm">La gara pazza <span class="tag mat">logica</span></div></a></div>
   <div class="cella"><a class="tile" data-g="catapulta" href="https://valerioquatrano.github.io/catapulte-matte/"><div class="im"><img src="img/catapulta.jpg" alt=""></div><div class="nm">Catapulte matte <span class="tag sci">scienze</span></div></a></div>
   <div class="cella"><a class="tile" data-g="storia" href="https://valerioquatrano.github.io/la-storia-incacchiata/"><div class="im"><img src="img/storia.jpg" alt=""></div><div class="nm">La storia incacchiata <span class="tag mat">logica</span></div></a></div>
-  <div class="cella"><a class="tile" data-g="rocca" href="https://valerioquatrano.github.io/rocca-stellata/"><div class="im"><img src="img/rocca.jpg?v=4" alt=""></div><div class="nm">Rocca Stellata <span class="tag cod">coding</span></div></a></div>
   <div class="cella"><a class="tile" data-g="alcatraz" href="https://valerioquatrano.github.io/fuga-da-alcatraz/"><div class="im"><img src="img/alcatraz.jpg" alt=""></div><div class="nm">Fuga da Alcatraz <span class="tag cod">coding</span></div></a></div>
   <div class="cella"><a class="tile" data-g="corsa" href="https://valerioquatrano.github.io/corsa-a-ostacoli/"><div class="im"><img src="img/corsa.jpg" alt=""></div><div class="nm">Corsa a ostacoli <span class="tag cod">coding</span></div></a></div>
   <div class="cella"><a class="tile" data-g="bottiglia" href="https://valerioquatrano.github.io/bottiglia-motoscafo/"><div class="im"><img src="img/bottiglia.jpg" alt=""></div><div class="nm">Bottiglia motoscafo <span class="tag sci">ingegneria</span></div></a></div>
@@ -135,7 +134,7 @@ var ORDINE=['battaglia','ponti','computer','robot','catapulta','pixelart','citta
 /* un gioco spento dal maestro non occupa un posto; uno già finito non si richiude */
 /* l'ordine lo sceglie il maestro (Valerio 13/12/2026). Sta nell'archivio come un solo codice: «ord» + una lettera per gioco.
    La lettera di un gioco non cambia mai; i giochi nuovi si aggiungono in fondo a CODICI. */
-var CODICI=ORDINE.slice();
+var CODICI=ORDINE.concat(['uova','robottino']); /* Rocca Stellata tolta dalla griglia (Valerio 20/12/2026): resta in ORDINE solo perché le lettere degli altri giochi non cambino */
 /* ogni gioco nuovo messo nel menu entra da solo in fondo all'ordine (Valerio 18/12/2026: «quando accendo un gioco deve apparirmi automaticamente») */
 [].forEach.call(document.querySelectorAll('a.tile[data-g]'),function(t){var g=t.getAttribute('data-g');if(CODICI.indexOf(g)<0)CODICI.push(g)});ORDINE=CODICI.slice();
 function codici(){return EJ.json('ej-spenti',[]).filter(function(x){return /^(ord|seq)[a-z]+$/.test(x)})}
@@ -145,7 +144,7 @@ function sequenza(){var q=codici().filter(function(x){return x.slice(0,3)==='seq
 function scelto(){var c=sequenza(),L=[];if(c)c.split('').forEach(function(l){var g=CODICI[l.charCodeAt(0)-97];if(g&&L.indexOf(g)<0)L.push(g)});
   return L.concat(CODICI.filter(function(g){return L.indexOf(g)<0}))}
 function accesi(){var spenti=EJ.json('ej-spenti',[]);ORDINE=scelto();
-  return ORDINE.filter(function(g){var bozza=!!document.querySelector('.cella[data-bozza] a.tile[data-g="'+g+'"]');return bozza?spenti.indexOf(g)>=0:spenti.indexOf(g)<0})}
+  return ORDINE.filter(function(g){if(!document.querySelector('#home a.tile[data-g="'+g+'"]'))return false;var bozza=!!document.querySelector('.cella[data-bozza] a.tile[data-g="'+g+'"]');return bozza?spenti.indexOf(g)>=0:spenti.indexOf(g)<0})}
 /* il maestro sceglie, sblocco per sblocco, se ne apre 1 o 2. La scelta sta nell'archivio insieme ai giochi spenti: doppioa, doppiob… */
 function doppio(k){return 'doppio'+'abcdefghijklmnopqrstuvwxyz'[k]}
 function passi(lista){var spenti=EJ.json('ej-spenti',[]),resto=(lista||accesi()).slice(SUBITO),P=[];
