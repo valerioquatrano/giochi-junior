@@ -354,7 +354,7 @@ function ordine(){var v=document.createElement('div');v.className='vel';v.setAtt
     passi(vivi).forEach(function(p,k){h+='<h2>'+(k+1)+'° gioco finito: ne apre '+p.giochi.length+'</h2>';
       p.giochi.forEach(function(g){h+=riga(g,++n)});
       h+='<div class="quanti">'+[1,2].map(function(q){var si=p.due===(q===2);return '<button type="button" data-k="'+k+'" data-q="'+q+'" aria-pressed="'+si+'">Aprine '+q+'</button>'}).join('')+'</div>'});
-    var fuori=ORDINE.filter(function(g){return vivi.indexOf(g)<0});
+    var fuori=ORDINE.filter(function(g){return vivi.indexOf(g)<0&&!!document.querySelector('#home a.tile[data-g="'+g+'"]')}); /* un gioco tolto dalla griglia (Rocca) non ha riquadro: senza questo filtro riga() si rompeva e l'ordine non si apriva (Valerio 20/12/2026) */
     if(fuori.length){h+='<h2>Spenti: non contano</h2>';fuori.forEach(function(g){h+=riga(g,'– ').replace('<b>– °</b>','<b>–</b>')})}
     var giu=v.scrollTop;v.innerHTML=h+'</div><div class="bb">'+(bozza?'<button type="button" class="btn giallo salva">Salva l\'ordine</button>':'')+'<div class="btn chiudi" tabindex="0">Chiudi</div></div>';v.scrollTop=giu;
     if(bozza)v.querySelector('.salva').onclick=salva;
