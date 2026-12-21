@@ -238,7 +238,7 @@ function acc(){try{var a=JSON.parse(ls('ej-acc')||'null');return a&&a.id===ME()&
 function esci(){try{sessionStorage.removeItem('ej-admin');sessionStorage.removeItem('ej-liv');localStorage.removeItem('ej-acc')}catch(e){}}
 var chiestoPer='';
 function accountAmministratore(){var id=ME();if(ADMIN_IDS.indexOf(id)<0||conCodice()||chiestoPer===id||document.querySelector('.vel'))return;
-  var a=acc();if(a){return apri(a.pw,true).catch(function(){localStorage.removeItem('ej-acc')})}
+  var a=acc();if(a){return apri(a.pw,true).catch(function(e){console.warn('accesso amministratore',e);if(e===401)localStorage.removeItem('ej-acc')})} /* solo una password rifiutata cancella il ricordo: un errore di rete o del codice no */
   chiestoPer=id;chiedi('La tua password',function(pw){return apri(pw,true)})}
 /* il bambino è il suo nome e cognome: scritti uguali (anche senza accenti o maiuscole) su qualsiasi computer */
 function chiave(n,c){return (n+' '+c).normalize('NFD').replace(/[\u0300-\u036f'’]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}
