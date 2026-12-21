@@ -280,5 +280,38 @@
   }
   if (QUI) { if (document.body) casaSempre(); else document.addEventListener('DOMContentLoaded', casaSempre); setTimeout(casaSempre, 1500) }
 
+  /* ---------- ADMIN: vai a qualsiasi livello (Valerio 21/12/2026: «l'amministratore possa andare a qualsiasi livello») ----------
+     Solo per l'amministratore (mai per insegnanti e bambini). Cambia SOLO il punto da cui il gioco riparte (chiave -liv / -punto)
+     o apre l'indirizzo che il gioco ha già (?livello=, ?capitolo=): non scrive mai -finita né -fatti, quindi nessun progresso finto. */
+  var SALTI = {
+    catapulta: { k: 'catapulta-liv', n: 12, nome: 'Livello' },
+    gara: { k: 'gara-liv', n: 12, nome: 'Livello' },
+    storia: { k: 'storia-liv', n: 24, nome: 'Quadro' },
+    scarico: { k: 'scarico-liv', n: 6, nome: 'Livello' },
+    bottiglia: { k: 'bottiglia-punto', n: 6, nome: 'Parte' },
+    pixelart: { k: 'pixelart-liv', n: 8, nome: 'Figura' },
+    torri: { k: 'torri-liv', sez: [3, 5, 5, 5], nome: 'Quadro' },
+    battaglia: { url: 'livello', da: 1, n: function () { return 4 }, nome: 'Livello' },
+    alcatraz: { url: 'capitolo', da: 1, n: function () { return 6 }, nome: 'Capitolo' }
+  };
+  function pannelloAdmin() {
+    var S = SALTI[QUI]; if (!S || document.getElementById('ej-adm') || !admin()) return;
+    var voci = [];
+    if (S.sez) S.sez.forEach(function (tot, s) { for (var q = 0; q < tot; q++) if (s || q) voci.push([s + ':' + q, 'Sezione ' + (s + 1) + ' · ' + S.nome + ' ' + (q + 1)]); });
+    else if (S.url) { var tot = S.n(); for (var u = S.da; u < S.da + tot; u++) voci.push([String(u), S.nome + ' ' + u]) }
+    else for (var i = 0; i < S.n; i++) voci.push([String(i), S.nome + ' ' + (i + 1)]);
+    if (!voci.length) return;
+    var att = S.url ? new URLSearchParams(location.search).get(S.url) : localStorage.getItem(S.k);
+    var b = document.createElement('div'); b.id = 'ej-adm';
+    b.style.cssText = 'position:fixed;right:10px;bottom:10px;z-index:2147483000;font:700 13px system-ui,sans-serif;background:#2C2C2C;color:#fff;border:3px solid #FFC300;border-radius:12px;padding:6px 8px;display:flex;gap:6px;align-items:center;opacity:.92';
+    var s = document.createElement('select'); s.style.cssText = 'font:inherit;border-radius:6px;padding:3px';
+    voci.forEach(function (v) { var o = document.createElement('option'); o.value = v[0]; o.textContent = v[1]; if (v[0] === att) o.selected = true; s.appendChild(o) });
+    var g = document.createElement('button'); g.textContent = 'Vai'; g.style.cssText = 'font:inherit;background:#FFC300;border:0;border-radius:6px;padding:4px 10px;cursor:pointer';
+    g.onclick = function () { if (S.url) { var q = new URLSearchParams(location.search); q.set(S.url, s.value); location.search = q.toString() } else { localStorage.setItem(S.k, s.value); location.reload() } };
+    var t = document.createElement('span'); t.textContent = 'ADMIN'; t.style.color = '#FFC300';
+    b.appendChild(t); b.appendChild(s); b.appendChild(g); document.body.appendChild(b);
+  }
+  if (QUI && SALTI[QUI]) { if (document.body) pannelloAdmin(); else document.addEventListener('DOMContentLoaded', pannelloAdmin); setTimeout(pannelloAdmin, 1500) }
+
   window.EJ = { v: 1, admin: admin, consegna: consegna, finita: finita, attivo: A, archivio: !!ARCHIVIO, raw: raw, json: json, chiama: chiama, invia: invia, scarica: scarica, stato: stato, segna: segna, prefissi: PREFISSI };
 })();
