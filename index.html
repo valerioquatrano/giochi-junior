@@ -155,7 +155,10 @@ function passi(lista){var spenti=EJ.json('ej-spenti',[]),resto=(lista||accesi())
    presi in ordine fra quelli non finiti: così ogni gioco finito ne apre uno nuovo, anche se prima ne era stato finito uno più avanti */
 function aperti(id){var fatti=ORDINE.filter(function(g){return finita(g,id)}),quanti=SUBITO;
   passi().slice(0,fatti.length).forEach(function(p){quanti+=p.giochi.length-1});
-  return accesi().filter(function(g){return fatti.indexOf(g)<0}).slice(0,quanti).concat(fatti)}
+  var base=accesi().filter(function(g){return fatti.indexOf(g)<0}).slice(0,quanti).concat(fatti);
+  /* un insegnante può aprire un gioco chiuso a un bambino solo (Valerio 21/12/2026) */
+  accesi().forEach(function(g){if(base.indexOf(g)<0&&EJ.raw.get('ej-premio-apri-'+g+'@'+id))base.push(g)});
+  return base}
 /* quanto manca: solo i giochi che salvano i livelli fatti; gli altri restano senza percentuale */
 function parte(g,id){var q='@'+id,lista={battaglia:['bn-fatti',4],ponti:['ponti-fatti',17],computer:['computer-fatti',8]}[g],n,t;
   if(lista){n=EJ.json(lista[0]+q,[]).length;t=lista[1]}
@@ -207,6 +210,7 @@ function cancella(gs,id,tutto){var tutte=Object.keys(localStorage);
     if(!tutto&&finita(g,id))sv(g+'-finita@'+id,'1');
     tutte.forEach(function(k){if(!tutto&&k===g+'-finita@'+id)return;if(k.indexOf(p)===0&&k.slice(-id.length-1)==='@'+id){try{localStorage.removeItem(k)}catch(e){}EJ.segna(k)}});
     EJ.raw.set('ej-daccapo-'+g+'@'+id,String(Date.now()))}); /* un gioco rimasto aperto si ricarica (ej.js) */
+  if(tutto)gs.forEach(function(g){['apri','fine'].forEach(function(x){var k='ej-premio-'+x+'-'+g+'@'+id;if(tutte.indexOf(k)>=0){try{localStorage.removeItem(k)}catch(e){}EJ.segna(k)}})});
   EJ.invia(id)}
 function bacheca(){
   var u=attivo();if(!u)return scelta();
@@ -221,7 +225,15 @@ function bacheca(){
 function filmato(g){var v=document.createElement('div');v.className='vel';v.setAttribute('role','dialog');
   v.innerHTML='<video src="video/'+g+'.mp4" controls autoplay playsinline></video><div class="btn giallo" tabindex="0">Indietro</div>';document.body.appendChild(v);
   var b=v.querySelector('.btn');b.onclick=function(){v.remove()};b.onkeydown=function(ev){if(ev.key==='Enter')v.remove()};b.focus()}
-function admin(){try{return !!sessionStorage.getItem('ej-admin')}catch(e){return false}}
+/* Amministratore e insegnanti (Valerio 21/12/2026): chi è amministratore o insegnante non scrive il codice ogni volta.
+   Amministratore = fa tutto (col codice, oppure scegliendo il suo nome). Insegnante = ordine dei giochi, aprire un gioco o segnarlo finito a un bambino. */
+var ADMIN_IDS=['valerio-quatrano','valerio-quadrano'];
+function ME(){return ls('ej-attivo')||''}
+function conCodice(){try{return !!sessionStorage.getItem('ej-admin')}catch(e){return false}}
+function admin(){return conCodice()||ADMIN_IDS.indexOf(ME())>=0}
+function maestri(){try{return JSON.parse(ls('ej-maestri')||'[]')}catch(e){return[]}}
+function maestro(){return admin()||(!!ME()&&maestri().indexOf(ME())>=0)}
+function cred(){return {codice:sessionStorage.getItem('ej-admin')||'',maestro:ME()}}
 /* il bambino è il suo nome e cognome: scritti uguali (anche senza accenti o maiuscole) su qualsiasi computer */
 function chiave(n,c){return (n+' '+c).normalize('NFD').replace(/[\u0300-\u036f'’]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}
 /* chi era nato con la vecchia sigla (nome-cognome-segno) passa a nome e cognome, con tutte le sue cose */
@@ -280,12 +292,13 @@ function nuovo(){
     er.textContent='Un momento…';
     function nonTrovato(){/* col lucchetto del maestro aperto il nuovo bambino viene aggiunto all'elenco (Valerio 19/12/2026: «non mi fai creare nuovi utenti») */
       if(!admin()){er.textContent='Non ti trovo. Chiama l\'insegnante.';return}
-      EJ.chiama({a:'elenco',fai:'aggiungi',id:id,nome:n,cognome:c,codice:sessionStorage.getItem('ej-admin')}).then(function(){dentro()}).catch(function(){er.textContent='Non riesco ad aggiungerlo. Riprova.'})}
+      EJ.chiama({a:'elenco',fai:'aggiungi',id:id,nome:n,cognome:c,codice:sessionStorage.getItem('ej-admin')||'',maestro:ME()}).then(function(){dentro()}).catch(function(){er.textContent='Non riesco ad aggiungerlo. Riprova.'})}
     EJ.chiama({a:'iscritto',id:id}).then(function(x){if(x.ok)return dentro();var id2=chiave(c,n);if(id2===id)return nonTrovato();/* magari ha scritto prima il cognome */return EJ.chiama({a:'iscritto',id:id2}).then(function(y){if(y.ok){var t=n;n=c;c=t;id=id2;dentro()}else nonTrovato()})})
       .catch(function(){er.textContent='Non riesco a collegarmi. Chiama l\'insegnante.'})}
   document.getElementById('ok').onclick=ok;document.getElementById('cg').onkeydown=function(ev){if(ev.key==='Enter')ok()};document.getElementById('nm').focus()}
 function home(){
   var u=attivo();if(!u)return scelta();
+  try{maestroTesto()}catch(e){}
   document.getElementById('app').innerHTML='';var H=document.getElementById('home');H.hidden=false;
   document.getElementById('barra').innerHTML='<div class="btn" id="chi">'+svg(u.segno,44)+esc(u.nome)+' '+esc(u.cognome)+'</div><div class="btn" id="cambia" tabindex="0">Cambia</div>'+(admin()?'<div class="btn rosso" id="tutto" tabindex="0">Cancella tutto</div>':'')+'';
   var chi=document.getElementById('chi');chi.setAttribute('role','button');chi.tabIndex=0;chi.title='I miei badge';
@@ -324,7 +337,7 @@ function interruttori(cambiato){
     if(g===cambiato)b.classList.add('fatto');
     b.onclick=function(){if(b.classList.contains('premuto'))return;b.classList.add('premuto');b.setAttribute('aria-busy','true');b.textContent=off?'Accendo…':'Spengo…';
       var inizio=Date.now(),dopo=function(f){setTimeout(f,Math.max(0,500-(Date.now()-inizio)))}; /* almeno mezzo secondo, se no non si vede */
-      EJ.chiama({a:'interruttore',gioco:g,acceso:bozza?!off:off,codice:sessionStorage.getItem('ej-admin')}).then(function(x){dopo(function(){sv('ej-spenti',JSON.stringify(x.spenti||[]));interruttori(g)})}).catch(function(){dopo(function(){interruttori();alert('Non riesco a collegarmi')})})};
+      EJ.chiama({a:'interruttore',gioco:g,acceso:bozza?!off:off,codice:sessionStorage.getItem('ej-admin')||'',maestro:ME()}).then(function(x){dopo(function(){sv('ej-spenti',JSON.stringify(x.spenti||[]));interruttori(g)})}).catch(function(){dopo(function(){interruttori();alert('Non riesco a collegarmi')})})};
     c.insertBefore(b,t.nextSibling)})}
 
 /* ---------- lucchetto di Valerio: il suo codice apre gli interruttori (il primo scritto resta quello) ---------- */
@@ -336,14 +349,16 @@ function chiedi(titolo,fai){
   v.querySelector('#no').onclick=function(){v.remove()};v.querySelector('#si').onclick=ok;i.onkeydown=function(ev){if(ev.key==='Enter')ok()};i.focus()}
 function apri(codice){return EJ.chiama({a:'admin',codice:codice}).then(function(){sessionStorage.setItem('ej-admin',codice);maestroTesto();interruttori();if(attivo()&&!document.getElementById('home').hidden)home()})}
 var M=document.createElement('button');M.type='button';M.className='maestro';M.hidden=true;document.body.appendChild(M);
-function maestroTesto(){M.innerHTML='<svg width="22" height="22" viewBox="0 0 60 60" aria-hidden="true"><rect x="12" y="27" width="36" height="28" rx="5" fill="#FFC300"/><path d="M19 27V18a11 11 0 0 1 22 0v9" fill="none" stroke="#F4F5E4" stroke-width="6"/></svg>'+(admin()?'Chiudi il lucchetto':'Maestro');E.hidden=O.hidden=M.hidden||!admin()}
+function maestroTesto(){M.innerHTML='<svg width="22" height="22" viewBox="0 0 60 60" aria-hidden="true"><rect x="12" y="27" width="36" height="28" rx="5" fill="#FFC300"/><path d="M19 27V18a11 11 0 0 1 22 0v9" fill="none" stroke="#F4F5E4" stroke-width="6"/></svg>'+(conCodice()?'Chiudi il lucchetto':'Maestro');E.hidden=I.hidden=M.hidden||!admin();O.hidden=Bm.hidden=M.hidden||!maestro()}
 var O=document.createElement('button');O.type='button';O.className='maestro';O.hidden=true;O.textContent='Ordine dei giochi';document.body.appendChild(O);
+var Bm=document.createElement('button');Bm.type='button';Bm.className='maestro';Bm.hidden=true;Bm.textContent='Bambini';document.body.appendChild(Bm);
+var I=document.createElement('button');I.type='button';I.className='maestro';I.hidden=true;I.textContent='Insegnanti';document.body.appendChild(I);
 function riga(g,n){var t=document.querySelector('#home a.tile[data-g="'+g+'"]');
   return '<div class="r" data-g="'+g+'"><b>'+n+'°</b><img src="'+t.querySelector('img').getAttribute('src')+'" alt=""><span>'+esc(t.querySelector('.nm').firstChild.textContent.trim())+'</span>'+(n==='– '?'':'<span class="sposta">'+[['su','Sposta prima','M6 20L18 8L30 20'],['giu','Sposta dopo','M6 8L18 20L30 8']].map(function(f){return '<button type="button" data-v="'+f[0]+'" aria-label="'+f[1]+'"><svg width="36" height="28" viewBox="0 0 36 28"><path d="'+f[2]+'" fill="none" stroke="#2C2C2C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'}).join('')+'</span>')+'</div>'}
 function ordine(){var v=document.createElement('div');v.className='vel';v.setAttribute('role','dialog');v.style.overflow='auto';v.style.justifyContent='flex-start';v.style.gap='14px';v.style.padding='4vh 0';document.body.appendChild(v);
   var bozza=null; /* ordine spostato e non ancora salvato */
   function salva(){var nuovi=pezzi(bozza.map(function(g){return String.fromCharCode(97+CODICI.indexOf(g))}).join('')),vecchi=codici().filter(function(x){return nuovi.indexOf(x)<0});
-    function manda(nome,acceso){return EJ.chiama({a:'interruttore',gioco:nome,acceso:acceso,codice:sessionStorage.getItem('ej-admin')}).then(function(x){sv('ej-spenti',JSON.stringify(x.spenti||[]))})}
+    function manda(nome,acceso){return EJ.chiama({a:'interruttore',gioco:nome,acceso:acceso,codice:sessionStorage.getItem('ej-admin')||'',maestro:ME()}).then(function(x){sv('ej-spenti',JSON.stringify(x.spenti||[]))})}
     var s=v.querySelector('.salva');s.textContent='Salvo…';s.disabled=true;
     vecchi.reduce(function(p,x){return p.then(function(){return manda(x,true)})},nuovi.reduce(function(p,x){return p.then(function(){return manda(x,false)})},Promise.resolve()))
       .then(function(){bozza=null;disegna()}).catch(function(){disegna();alert('Non riesco a collegarmi')})}
@@ -365,12 +380,12 @@ function ordine(){var v=document.createElement('div');v.className='vel';v.setAtt
     var c=v.querySelector('.chiudi');c.onclick=function(){v.remove();home()};c.onkeydown=function(ev){if(ev.key==='Enter')c.onclick()};
     [].forEach.call(v.querySelectorAll('.quanti button'),function(b){b.onclick=function(){
       var k=+b.getAttribute('data-k'),due=b.getAttribute('data-q')==='2';if(b.getAttribute('aria-pressed')==='true')return;b.textContent='Salvo…';
-      EJ.chiama({a:'interruttore',gioco:doppio(k),acceso:!due,codice:sessionStorage.getItem('ej-admin')}).then(function(x){sv('ej-spenti',JSON.stringify(x.spenti||[]));disegna()}).catch(function(){disegna();alert('Non riesco a collegarmi')})}})}
+      EJ.chiama({a:'interruttore',gioco:doppio(k),acceso:!due,codice:sessionStorage.getItem('ej-admin')||'',maestro:ME()}).then(function(x){sv('ej-spenti',JSON.stringify(x.spenti||[]));disegna()}).catch(function(){disegna();alert('Non riesco a collegarmi')})}})}
   disegna()}
 O.onclick=ordine;
 var E=document.createElement('button');E.type='button';E.className='maestro';E.hidden=true;E.textContent='Elenco dei bambini';document.body.appendChild(E);
-function elenco(){var cod=sessionStorage.getItem('ej-admin'),v=document.createElement('div');v.className='vel';v.setAttribute('role','dialog');v.style.overflow='auto';document.body.appendChild(v);
-  function chiama(o){o.a='elenco';o.codice=cod;return EJ.chiama(o).then(disegna).catch(function(){v.querySelector('.err')&&(v.querySelector('.err').textContent='Non riesco a collegarmi')})}
+function elenco(){var cod=sessionStorage.getItem('ej-admin')||'',v=document.createElement('div');v.className='vel';v.setAttribute('role','dialog');v.style.overflow='auto';document.body.appendChild(v);
+  function chiama(o){o.a='elenco';o.codice=cod;o.maestro=ME();return EJ.chiama(o).then(disegna).catch(function(){v.querySelector('.err')&&(v.querySelector('.err').textContent='Non riesco a collegarmi')})}
   function disegna(e){var ids=Object.keys(e.ids||{}).sort(),h='<div class="q">Elenco dei bambini ('+ids.length+')</div>'
     +'<div class="err"></div><div style="color:#F4F5E4;font:800 24px Segoe UI;max-width:900px;text-align:center">'+(e.attivo?'Elenco ACCESO: entrano solo questi nomi.':'Elenco spento: per ora entra chiunque.')+'</div>'
     +'<div style="display:flex;flex-wrap:wrap;gap:10px;max-width:960px;justify-content:center">';
@@ -385,15 +400,54 @@ function elenco(){var cod=sessionStorage.getItem('ej-admin'),v=document.createEl
     v.querySelector('#ec2').onclick=function(){v.remove()}}
   chiama({})}
 E.onclick=elenco;
+/* ---------- insegnanti e amministratore (Valerio 21/12/2026) ---------- */
+function velo(){var v=document.createElement('div');v.className='vel';v.setAttribute('role','dialog');v.style.overflow='auto';v.style.justifyContent='flex-start';v.style.gap='14px';v.style.padding='4vh 0';document.body.appendChild(v);return v}
+function listaBambini(){return EJ.chiama({a:'bambini'}).then(function(x){return x.bambini||[]})}
+function scegliBambino(titolo,fai,extra){
+  var v=velo();v.innerHTML='<div class="q">'+titolo+'</div><div class="err">Un momento…</div>';
+  listaBambini().then(function(L){
+    var h='<div class="q">'+titolo+'</div><div style="display:flex;flex-wrap:wrap;gap:10px;max-width:960px;justify-content:center">';
+    L.forEach(function(b,i){h+='<div class="btn" style="font-size:20px;padding:6px 14px" data-i="'+i+'" tabindex="0">'+esc((b.nome+' '+b.cognome).trim()||b.id)+(extra?extra(b):'')+'</div>'});
+    v.innerHTML=h+'</div><div class="btn" id="chiudi" tabindex="0">Chiudi</div>';
+    v.querySelector('#chiudi').onclick=function(){v.remove();home_se()};
+    [].forEach.call(v.querySelectorAll('[data-i]'),function(e){e.onclick=function(){fai(L[+e.getAttribute('data-i')],v)}})
+  }).catch(function(){v.querySelector('.err').textContent='Non riesco a collegarmi'})}
+/* Insegnanti: lo sceglie solo l'amministratore */
+function insegnanti(){
+  scegliBambino('Chi è insegnante? (tocca un nome)',function(b,v){
+    var e=maestri().indexOf(b.id)>=0,c=cred();
+    EJ.chiama({a:'maestri',fai:e?'togli':'aggiungi',id:b.id,codice:c.codice,maestro:c.maestro}).then(function(x){sv('ej-maestri',JSON.stringify(x.maestri||[]));v.remove();insegnanti()}).catch(function(){alert('Non riesco a collegarmi')})},
+    function(b){return maestri().indexOf(b.id)>=0?' ✔ insegnante':''})}
+I.onclick=insegnanti;
+/* Bambini: l'insegnante apre un gioco chiuso a UN bambino o lo segna finito (passa al successivo e prende il badge) */
+function premio(tipo,g,id,si){var k='ej-premio-'+tipo+'-'+g+'@'+id;if(si)EJ.raw.set(k,'1');else EJ.raw.del(k);EJ.segna(k);return EJ.invia(id)}
+function bambinoGiochi(b,v){
+  v.innerHTML='<div class="q">'+esc(b.nome+' '+b.cognome)+'</div><div class="err">Un momento…</div>';
+  EJ.scarica(b.id).then(function(){disegnaGiochi(b,v)})}
+function disegnaGiochi(b,v){
+  var ap=aperti(b.id),h='<div class="q">'+esc(b.nome+' '+b.cognome)+'</div><div class="ordine">';
+  accesi().forEach(function(g){var t=document.querySelector('#home a.tile[data-g="'+g+'"]'),fin=finita(g,b.id),aperto=ap.indexOf(g)>=0,pa=!!EJ.raw.get('ej-premio-apri-'+g+'@'+b.id),pf=!!EJ.raw.get('ej-premio-fine-'+g+'@'+b.id);
+    var st=fin?'Finito':aperto?'Aperto':'Chiuso',bt='';
+    if(!fin&&!aperto)bt+='<button type="button" class="btn giallo" data-p="apri" data-g="'+g+'">Apri a lui</button>';
+    if(!fin&&pa)bt+='<button type="button" class="btn" data-p="chiudi" data-g="'+g+'">Richiudi</button>';
+    if(!fin)bt+='<button type="button" class="btn giallo" data-p="fine" data-g="'+g+'">Segna finito</button>';
+    if(fin&&pf)bt+='<button type="button" class="btn" data-p="togli" data-g="'+g+'">Togli finito</button>';
+    h+='<div class="r"><img src="'+t.querySelector('img').getAttribute('src')+'" alt=""><span>'+esc(t.querySelector('.nm').firstChild.textContent.trim())+' · '+st+'</span><span class="sposta">'+bt+'</span></div>'});
+  v.innerHTML=h+'</div><div class="btn" id="chiudi" tabindex="0">Chiudi</div>';
+  v.querySelector('#chiudi').onclick=function(){v.remove();home_se()};
+  [].forEach.call(v.querySelectorAll('[data-p]'),function(e){e.onclick=function(){var g=e.getAttribute('data-g'),p=e.getAttribute('data-p');e.textContent='Salvo…';e.disabled=true;
+    (p==='apri'?premio('apri',g,b.id,true):p==='chiudi'?premio('apri',g,b.id,false):p==='fine'?premio('fine',g,b.id,true):premio('fine',g,b.id,false)).then(function(){disegnaGiochi(b,v)})}})}
+Bm.onclick=function(){scegliBambino('Scegli il bambino',function(b,v){bambinoGiochi(b,v)})};
 M.onclick=function(){
-  if(admin()){sessionStorage.removeItem('ej-admin');maestroTesto();interruttori();if(attivo()&&!document.getElementById('home').hidden)home();return}
+  if(conCodice()){sessionStorage.removeItem('ej-admin');maestroTesto();interruttori();if(attivo()&&!document.getElementById('home').hidden)home();return}
   chiedi('Il tuo codice',apri)};
 maestroTesto();
 sistema();home();interruttori();
 /* la schermata non resta mai vecchia: si ridisegna tornando indietro o se un'altra scheda cambia qualcosa (Valerio 10/12/2026: «non mi fa tornare da capo») */
+function home_se(){if(attivo()&&!document.getElementById('home').hidden&&!document.querySelector('.vel'))home()}
 function rinfresca(){if(!document.getElementById('home').hidden&&!document.querySelector('.vel'))home()}
 addEventListener('pageshow',function(e){if(e.persisted)rinfresca()});addEventListener('storage',rinfresca);
 /* il lucchetto compare solo se l'archivio risponde; quello che non era ancora partito parte adesso */
-EJ.chiama({a:'stato'}).then(function(x){M.hidden=false;E.hidden=O.hidden=!admin();sv('ej-spenti',JSON.stringify(x.spenti||[]));interruttori();utenti().forEach(function(u){EJ.invia(u.id)})}).catch(function(){});
+EJ.chiama({a:'stato'}).then(function(x){M.hidden=false;sv('ej-maestri',JSON.stringify(x.maestri||[]));maestroTesto();home_se();sv('ej-spenti',JSON.stringify(x.spenti||[]));interruttori();utenti().forEach(function(u){EJ.invia(u.id)})}).catch(function(){});
 </script>
 </body></html>

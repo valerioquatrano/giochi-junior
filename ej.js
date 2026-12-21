@@ -16,7 +16,7 @@
   var ARCHIVIO = 'https://script.google.com/macros/s/AKfycbwpC6A9MKbyF810cSgtTBpUUHG-VrRM1czZtxNprzSMLsJBvnkW78nq5BpXKcfDDBbpbA/exec';
   if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) ARCHIVIO = location.origin + '/archivio';
   var PREFISSI = { citta: 'citta-', battaglia: 'bn-', ponti: 'ponti-', computer: 'computer-', pixelart: 'pixelart-', robot: 'robot-', gara: 'gara-', catapulta: 'catapult', storia: 'storia-', torri: 'torri-', rocca: 'rocca-', alcatraz: 'alcatraz-', bottiglia: 'bottiglia-', corsa: 'corsa-', treno: 'treno', rami: 'rami-', luci: 'luci-', uova: 'uova-', scarico: 'scarico-', robottino: 'robottino-' };
-  var NOMI = Object.keys(PREFISSI).map(function (k) { return PREFISSI[k] }).join('|');
+  var NOMI = Object.keys(PREFISSI).map(function (k) { return PREFISSI[k] }).concat(['ej-premio-']).join('|'); /* ej-premio-apri-<gioco> / ej-premio-fine-<gioco>: lo decide l'insegnante per un bambino solo (21/12/2026) */
   var DI_GIOCO = new RegExp('^(' + NOMI + ')[^@]*$');          /* chiave di un gioco, senza bambino */
   var DI_BAMBINO = new RegExp('^((?:' + NOMI + ')[^@]*)@(.+)$'); /* chiave@bambino */
 
@@ -99,6 +99,7 @@
   if (QUI) ascolta();
   function controlla() {
     var aperto = false; try { aperto = !!sessionStorage.getItem('ej-admin') } catch (e) {}
+    if (A === 'valerio-quatrano' || A === 'valerio-quadrano') aperto = true; /* l'amministratore non scrive il codice (21/12/2026) */
     var chiuso = json('ej-spenti', []).indexOf(QUI) >= 0;
     /* gioco in bozza (data-bozza nel menu): è il contrario, sta nell'elenco quando il maestro lo ha ACCESO (12/12/2026: Torri si apriva e tornava al menu) */
     if (['torri', 'rami', 'luci', 'uova', 'scarico', 'robottino'].indexOf(QUI) >= 0) chiuso = !chiuso;
@@ -120,6 +121,7 @@
   function finita(gi, id) {
     var q = id ? '@' + id : '';
     if (raw.get(gi + '-finita' + q)) return true;
+    if (id && raw.get('ej-premio-fine-' + gi + q)) return true; /* segnato finito dall'insegnante */
     if (gi === 'robot') return +raw.get('robot-fatti@' + (id || 'ospite')) >= 20;
     /* chi aveva già superato tutti i livelli di Corsa a ostacoli prima del badge ce l'ha */
     if (gi === 'corsa') { var c = json('corsa-fermaevai' + q, {}).b || []; return c.length >= 11 && c.every(Boolean) }
