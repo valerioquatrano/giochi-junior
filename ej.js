@@ -98,7 +98,8 @@
   var QUI = CARTELLE[location.pathname.split('/')[1]];
   if (QUI) ascolta();
   function controlla() {
-    var aperto = false; try { aperto = !!sessionStorage.getItem('ej-admin') } catch (e) {}
+    var aperto = false; try { aperto = !!sessionStorage.getItem('ej-admin') && (sessionStorage.getItem('ej-liv') || 'admin') === 'admin' } catch (e) {}
+    try { var ac = JSON.parse(raw.get('ej-acc') || 'null'); if (ac && ac.id === A && Date.now() - ac.t < 8 * 3600 * 1000) aperto = true } catch (x) {} /* l'amministratore col suo account (21/12/2026) */
     if (A === 'valerio-quatrano' || A === 'valerio-quadrano') aperto = true; /* l'amministratore non scrive il codice (21/12/2026) */
     var chiuso = json('ej-spenti', []).indexOf(QUI) >= 0;
     /* gioco in bozza (data-bozza nel menu): è il contrario, sta nell'elenco quando il maestro lo ha ACCESO (12/12/2026: Torri si apriva e tornava al menu) */
