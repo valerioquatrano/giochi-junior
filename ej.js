@@ -97,10 +97,15 @@
     'come-funziona-il-computer': 'computer', 'laboratorio-dei-robot': 'robot', 'la-gara-pazza': 'gara', 'catapulte-matte': 'catapulta', 'la-storia-incacchiata': 'storia', 'torri-rotolanti': 'torri', 'rocca-stellata': 'rocca', 'fuga-da-alcatraz': 'alcatraz', 'bottiglia-motoscafo': 'bottiglia', 'corsa-a-ostacoli': 'corsa', 'il-treno-che-vola': 'treno', 'rami-code': 'rami', 'il-codice-delle-luci': 'luci', 'uova-di-dino-pazze': 'uova', 'robot-scarico': 'scarico', 'robottino-sparabolle': 'robottino' };
   var QUI = CARTELLE[location.pathname.split('/')[1]];
   if (QUI) ascolta();
+  /* EJ.admin(): vero se chi gioca è l'amministratore (account di Valerio con la sua password, o suo codice scritto nel lucchetto).
+     Gli insegnanti (codice 4683) NON sono amministratori. È solo un segnale da leggere: non scrive nessun progresso (21/12/2026). */
+  function admin() {
+    try { if (sessionStorage.getItem('ej-admin') && (sessionStorage.getItem('ej-liv') || 'admin') === 'admin') return true } catch (e) {}
+    try { var ac = JSON.parse(raw.get('ej-acc') || 'null'); if (ac && ac.id === A && Date.now() - ac.t < 8 * 3600 * 1000 && (A === 'valerio-quatrano' || A === 'valerio-quadrano')) return true } catch (x) {}
+    return false;
+  }
   function controlla() {
-    var aperto = false; try { aperto = !!sessionStorage.getItem('ej-admin') && (sessionStorage.getItem('ej-liv') || 'admin') === 'admin' } catch (e) {}
-    try { var ac = JSON.parse(raw.get('ej-acc') || 'null'); if (ac && ac.id === A && Date.now() - ac.t < 8 * 3600 * 1000) aperto = true } catch (x) {} /* l'amministratore col suo account (21/12/2026) */
-    if (A === 'valerio-quatrano' || A === 'valerio-quadrano') aperto = true; /* l'amministratore non scrive il codice (21/12/2026) */
+    var aperto = admin();
     var chiuso = json('ej-spenti', []).indexOf(QUI) >= 0;
     /* gioco in bozza (data-bozza nel menu): è il contrario, sta nell'elenco quando il maestro lo ha ACCESO (12/12/2026: Torri si apriva e tornava al menu) */
     if (['torri', 'rami', 'luci', 'uova', 'scarico', 'robottino'].indexOf(QUI) >= 0) chiuso = !chiuso;
@@ -275,5 +280,5 @@
   }
   if (QUI) { if (document.body) casaSempre(); else document.addEventListener('DOMContentLoaded', casaSempre); setTimeout(casaSempre, 1500) }
 
-  window.EJ = { v: 1, consegna: consegna, finita: finita, attivo: A, archivio: !!ARCHIVIO, raw: raw, json: json, chiama: chiama, invia: invia, scarica: scarica, stato: stato, segna: segna, prefissi: PREFISSI };
+  window.EJ = { v: 1, admin: admin, consegna: consegna, finita: finita, attivo: A, archivio: !!ARCHIVIO, raw: raw, json: json, chiama: chiama, invia: invia, scarica: scarica, stato: stato, segna: segna, prefissi: PREFISSI };
 })();
