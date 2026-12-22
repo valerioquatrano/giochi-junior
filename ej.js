@@ -15,7 +15,7 @@
   /* indirizzo dell'archivio su Google Drive (app web di archivio-drive.gs). Vuoto = solo questo computer. */
   var ARCHIVIO = 'https://script.google.com/macros/s/AKfycbwpC6A9MKbyF810cSgtTBpUUHG-VrRM1czZtxNprzSMLsJBvnkW78nq5BpXKcfDDBbpbA/exec';
   if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) ARCHIVIO = location.origin + '/archivio';
-  var PREFISSI = { citta: 'citta-', battaglia: 'bn-', ponti: 'ponti-', computer: 'computer-', pixelart: 'pixelart-', robot: 'robot-', gara: 'gara-', catapulta: 'catapult', storia: 'storia-', torri: 'torri-', rocca: 'rocca-', alcatraz: 'alcatraz-', bottiglia: 'bottiglia-', corsa: 'corsa-', treno: 'treno', rami: 'rami-', luci: 'luci-', uova: 'uova-', scarico: 'scarico-', robottino: 'robottino-', capo: 'capo-', arena: 'arena-' };
+  var PREFISSI = { citta: 'citta-', battaglia: 'bn-', ponti: 'ponti-', computer: 'computer-', pixelart: 'pixelart-', robot: 'robot-', gara: 'gara-', catapulta: 'catapult', storia: 'storia-', torri: 'torri-', rocca: 'rocca-', alcatraz: 'alcatraz-', bottiglia: 'bottiglia-', corsa: 'corsa-', treno: 'treno', rami: 'rami-', luci: 'luci-', uova: 'uova-', scarico: 'scarico-', robottino: 'robottino-', capo: 'capo-', arena: 'arena-', tangram: 'tangram-' };
   var NOMI = Object.keys(PREFISSI).map(function (k) { return PREFISSI[k] }).concat(['ej-premio-']).join('|'); /* ej-premio-apri-<gioco> / ej-premio-fine-<gioco>: lo decide l'insegnante per un bambino solo (21/12/2026) */
   var DI_GIOCO = new RegExp('^(' + NOMI + ')[^@]*$');          /* chiave di un gioco, senza bambino */
   var DI_BAMBINO = new RegExp('^((?:' + NOMI + ')[^@]*)@(.+)$'); /* chiave@bambino */
@@ -94,7 +94,7 @@
 
   /* ---------- gioco spento: si apre solo con il lucchetto aperto ---------- */
   var CARTELLE = { 'citta-dei-costruttori': 'citta', 'battaglia-navale': 'battaglia', 'piccoli-ingegneri': 'ponti', 'pixel-art-cartesiana': 'pixelart',
-    'come-funziona-il-computer': 'computer', 'laboratorio-dei-robot': 'robot', 'la-gara-pazza': 'gara', 'catapulte-matte': 'catapulta', 'la-storia-incacchiata': 'storia', 'torri-rotolanti': 'torri', 'rocca-stellata': 'rocca', 'fuga-da-alcatraz': 'alcatraz', 'bottiglia-motoscafo': 'bottiglia', 'corsa-a-ostacoli': 'corsa', 'il-treno-che-vola': 'treno', 'rami-code': 'rami', 'il-codice-delle-luci': 'luci', 'uova-di-dino-pazze': 'uova', 'robot-scarico': 'scarico', 'robottino-sparabolle': 'robottino', 'il-capo-delle-leggi': 'capo', 'arena-bulloni': 'arena' };
+    'come-funziona-il-computer': 'computer', 'laboratorio-dei-robot': 'robot', 'la-gara-pazza': 'gara', 'catapulte-matte': 'catapulta', 'la-storia-incacchiata': 'storia', 'torri-rotolanti': 'torri', 'rocca-stellata': 'rocca', 'fuga-da-alcatraz': 'alcatraz', 'bottiglia-motoscafo': 'bottiglia', 'corsa-a-ostacoli': 'corsa', 'il-treno-che-vola': 'treno', 'rami-code': 'rami', 'il-codice-delle-luci': 'luci', 'uova-di-dino-pazze': 'uova', 'robot-scarico': 'scarico', 'robottino-sparabolle': 'robottino', 'il-capo-delle-leggi': 'capo', 'arena-bulloni': 'arena', 'tangram-magico': 'tangram' };
   var QUI = CARTELLE[location.pathname.split('/')[1]];
   if (QUI) ascolta();
   /* EJ.admin(): vero se chi gioca è l'amministratore (account di Valerio con la sua password, o suo codice scritto nel lucchetto).
@@ -108,7 +108,7 @@
     var aperto = admin();
     var chiuso = json('ej-spenti', []).indexOf(QUI) >= 0;
     /* gioco in bozza (data-bozza nel menu): è il contrario, sta nell'elenco quando il maestro lo ha ACCESO (12/12/2026: Torri si apriva e tornava al menu) */
-    if (['torri', 'rami', 'luci', 'uova', 'scarico', 'robottino', 'arena'].indexOf(QUI) >= 0) chiuso = !chiuso;
+    if (['torri', 'rami', 'luci', 'uova', 'scarico', 'robottino', 'arena', 'tangram'].indexOf(QUI) >= 0) chiuso = !chiuso;
     if (QUI && !aperto && chiuso) location.replace('/giochi-junior/');
   }
   function stato() {
@@ -136,7 +136,7 @@
     var x = TUTTI[gi]; return !!x && json(x[0] + q, []).length >= x[1];
   }
   function diBadge(n) {
-    var m = /^(bn-fatti|computer-fatti|ponti-fatti|robot-fatti|citta-quartiere|(?:bn|ponti|robot|computer|catapulta|gara|pixelart|storia|torri|rocca|alcatraz|bottiglia|corsa|treno|rami|luci|uova|scarico|robottino|capo|arena)-finita)(?:@|$)/.exec(n);
+    var m = /^(bn-fatti|computer-fatti|ponti-fatti|robot-fatti|citta-quartiere|(?:bn|ponti|robot|computer|catapulta|gara|pixelart|storia|torri|rocca|alcatraz|bottiglia|corsa|treno|rami|luci|uova|scarico|robottino|capo|arena|tangram)-finita)(?:@|$)/.exec(n);
     return !m ? null : m[1] === 'bn-fatti' || m[1] === 'bn-finita' ? 'battaglia' : m[1] === 'citta-quartiere' ? 'citta' : m[1].split('-')[0];
   }
 
