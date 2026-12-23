@@ -85,12 +85,26 @@
         t[k] = nuovo.t; delete d[k];
       });
       raw.set('ej-t@' + id, JSON.stringify(t)); raw.set('ej-d@' + id, JSON.stringify(d));
+      promossi(id);
       invia(id); /* quello che manca all'archivio parte da solo: il bambino non aspetta */
       return x;
     }).catch(function () { return null });
   }
   addEventListener('pagehide', function () { if (A) invia(A) });
   addEventListener('visibilitychange', function () { if (document.hidden && A) invia(A) });
+  /* Ponti da 17 a 10 livelli (Valerio 23/12/2026: «Chi è già arrivato al 10°, appunto, devi sbloccargli i livelli perché è praticamente
+     come se avesse finito»). Vale per i salvataggi di prima di DIECI: chi arriva al 10° dopo, lo deve giocare. */
+  var DIECI = Date.parse('2026-12-23T17:05:00+01:00');
+  function promossi(id) {
+    var q = id ? '@' + id : '';
+    var liv = +raw.get('ponti-liv' + q), fatti = json('ponti-fatti' + q, []);
+    var vecchio = id ? (json('ej-t@' + id, {})['ponti-liv'] || 0) < DIECI : !raw.get('ej-ponti-dieci');
+    if (!id) raw.set('ej-ponti-dieci', '1');
+    if (raw.get('ponti-finita' + q) || !(liv >= 10 || fatti.some(function (n) { return n >= 9 }) || (liv === 9 && vecchio))) return;
+    raw.set('ponti-fatti' + q, '[0,1,2,3,4,5,6,7,8,9]'); raw.set('ponti-finita' + q, '1');
+    if (id) { segna('ponti-fatti@' + id); segna('ponti-finita@' + id) }
+  }
+  promossi(A);
   if (A) invia(A);
 
   /* ---------- gioco spento: si apre solo con il lucchetto aperto ---------- */
@@ -124,9 +138,10 @@
   }
 
   /* ---------- badge: quando un'attività è finita (una regola sola, la usa anche il menu) ---------- */
-  var TUTTI = { battaglia: ['bn-fatti', 4], computer: ['computer-fatti', 8], ponti: ['ponti-fatti', 17] };
+  var TUTTI = { battaglia: ['bn-fatti', 4], computer: ['computer-fatti', 8], ponti: ['ponti-fatti', 10] };
   function finita(gi, id) {
     var q = id ? '@' + id : '';
+    if (gi === 'ponti') promossi(id);
     if (raw.get(gi + '-finita' + q)) return true;
     if (id && raw.get('ej-premio-fine-' + gi + q)) return true; /* segnato finito dall'insegnante */
     if (gi === 'robot') return +raw.get('robot-fatti@' + (id || 'ospite')) >= 20;
