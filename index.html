@@ -230,7 +230,7 @@ function filmato(g){var v=document.createElement('div');v.className='vel';v.setA
   var b=v.querySelector('.btn');b.onclick=function(){v.remove()};b.onkeydown=function(ev){if(ev.key==='Enter')v.remove()};b.focus()}
 /* Insegnanti e amministratore (Valerio 21/12/2026): gli insegnanti scrivono il codice 4683 dal lucchetto «Maestro»;
    l'amministratore (Valerio) ha un account suo: sceglie il suo nome, scrive il suo codice una volta e resta dentro 8 ore su questo computer, finché non preme «Cambia». */
-var ADMIN_IDS=['valerio-quatrano','valerio-quadrano'];
+var ADMIN_IDS=['valerio-quatrano','valerio-quadrano','annamaria-mastrantuoni','anna-maria-mastrantuoni'];
 function ME(){return ls('ej-attivo')||''}
 function conCodice(){try{return !!sessionStorage.getItem('ej-admin')}catch(e){return false}}
 function liv(){try{return sessionStorage.getItem('ej-liv')||'admin'}catch(e){return 'admin'}}
@@ -357,7 +357,7 @@ function chiedi(titolo,fai){
   document.body.appendChild(v);var i=v.querySelector('input');
   function ok(){fai(i.value).then(function(){v.remove()}).catch(function(e){v.querySelector('.err').textContent=e===401?'Codice sbagliato (almeno 4 caratteri)':'Non riesco a collegarmi'})}
   v.querySelector('#no').onclick=function(){v.remove()};v.querySelector('#si').onclick=ok;i.onkeydown=function(ev){if(ev.key==='Enter')ok()};i.focus()}
-function apri(codice,account){return EJ.chiama({a:'admin',codice:codice}).then(function(x){sessionStorage.setItem('ej-admin',codice);sessionStorage.setItem('ej-liv',x.livello||'admin');if(account&&ADMIN_IDS.indexOf(ME())>=0&&x.livello==='admin')sv('ej-acc',JSON.stringify({id:ME(),pw:codice,t:Date.now()}));maestroTesto();interruttori();if(attivo()&&!document.getElementById('home').hidden)home()})}
+function apri(codice,account){return EJ.chiama({a:'admin',codice:codice,maestro:ME()}).then(function(x){sessionStorage.setItem('ej-admin',codice);sessionStorage.setItem('ej-liv',x.livello||'admin');if(account&&ADMIN_IDS.indexOf(ME())>=0&&x.livello==='admin')sv('ej-acc',JSON.stringify({id:ME(),pw:codice,t:Date.now()}));maestroTesto();interruttori();if(attivo()&&!document.getElementById('home').hidden)home()})}
 var M=document.createElement('button');M.type='button';M.className='maestro';M.hidden=true;document.body.appendChild(M);
 function maestroTesto(){M.innerHTML='<svg width="22" height="22" viewBox="0 0 60 60" aria-hidden="true"><rect x="12" y="27" width="36" height="28" rx="5" fill="#FFC300"/><path d="M19 27V18a11 11 0 0 1 22 0v9" fill="none" stroke="#F4F5E4" stroke-width="6"/></svg>'+(conCodice()?'Chiudi il lucchetto':'Maestro');E.hidden=M.hidden||!admin();O.hidden=Bm.hidden=M.hidden||!maestro()}
 var O=document.createElement('button');O.type='button';O.className='maestro';O.hidden=true;O.textContent='Ordine dei giochi';document.body.appendChild(O);
