@@ -257,8 +257,8 @@ function sistema(){
   U=U.filter(function(u,i){return U.map(function(x){return x.id}).indexOf(u.id)===i});
   sv('ej-utenti',JSON.stringify(U));return cambiati}
 /* entrando si prendono dall'archivio le cose fatte altrove (anche il segno scelto la prima volta) */
-function entra(id){utenti().forEach(function(u){if(u.id!==id)EJ.invia(u.id)});/* i bambini già entrati su questo computer restano nell'elenco (Valerio 19/12/2026: «quando ritornano non trovano il proprio nome»): chi entra va per primo, nessuno viene tolto */var tutti=utenti();sv('ej-utenti',JSON.stringify(tutti.filter(function(u){return u.id===id}).concat(tutti.filter(function(u){return u.id!==id})).slice(0,40)));if(id!==ME()&&conCodice()&&ADMIN_IDS.indexOf(id)<0)esci();sv('ej-attivo',id);var A=document.getElementById('app');document.getElementById('home').hidden=true;A.innerHTML='<div class="attesa">Un momento…</div>';
-  EJ.scarica(id).then(function(x){if(x){var U=utenti();U.forEach(function(u){if(u.id!==id)return;
+function entra(id,scheda){utenti().forEach(function(u){if(u.id!==id)EJ.invia(u.id)});/* i bambini già entrati su questo computer restano nell'elenco (Valerio 19/12/2026: «quando ritornano non trovano il proprio nome»): chi entra va per primo, nessuno viene tolto */var tutti=utenti();sv('ej-utenti',JSON.stringify(tutti.filter(function(u){return u.id===id}).concat(tutti.filter(function(u){return u.id!==id})).slice(0,40)));if(id!==ME()&&conCodice()&&ADMIN_IDS.indexOf(id)<0)esci();sv('ej-attivo',id);var A=document.getElementById('app');document.getElementById('home').hidden=true;A.innerHTML='<div class="attesa">Un momento…</div>';
+  EJ.scarica(id,scheda).then(function(x){if(x){var U=utenti();U.forEach(function(u){if(u.id!==id)return;
       SEGNI.forEach(function(g,n){if(g[0]===x.segno){u.segno=n;u.segnoNome=g[0]}})});sv('ej-utenti',JSON.stringify(U));
       if(!x.nome){var u=attivo();EJ.chiama({a:'salva',id:id,nome:u.nome,cognome:u.cognome,segno:u.segnoNome,dati:{}}).catch(function(){})}}
     home()})}
@@ -296,13 +296,13 @@ function nuovo(){
     var U=utenti();
     if(U.some(function(u){return u.id===id}))return entra(id);
     /* solo i nomi dell'elenco dell'insegnante entrano (Valerio 11/12/2026); senza archivio si resta su questo computer */
-    function dentro(){var V=utenti();V.push({id:id,nome:n,cognome:c,segno:s,segnoNome:SEGNI[s][0]});sv('ej-utenti',JSON.stringify(V));entra(id)}
+    function dentro(sc){var V=utenti();V.push({id:id,nome:n,cognome:c,segno:s,segnoNome:SEGNI[s][0]});sv('ej-utenti',JSON.stringify(V));entra(id,sc)}
     if(!EJ.archivio)return dentro();
     er.textContent='Un momento…';
     function nonTrovato(){/* col lucchetto del maestro aperto il nuovo bambino viene aggiunto all'elenco (Valerio 19/12/2026: «non mi fai creare nuovi utenti») */
       if(!admin()){er.textContent='Non ti trovo. Chiama l\'insegnante.';return}
       EJ.chiama({a:'elenco',fai:'aggiungi',id:id,nome:n,cognome:c,codice:sessionStorage.getItem('ej-admin')||'',maestro:ME()}).then(function(){dentro()}).catch(function(){er.textContent='Non riesco ad aggiungerlo. Riprova.'})}
-    EJ.chiama({a:'iscritto',id:id}).then(function(x){if(x.ok)return dentro();var id2=chiave(c,n);if(id2===id)return nonTrovato();/* magari ha scritto prima il cognome */return EJ.chiama({a:'iscritto',id:id2}).then(function(y){if(y.ok){var t=n;n=c;c=t;id=id2;dentro()}else nonTrovato()})})
+    EJ.chiama({a:'iscritto',id:id,scheda:1}).then(function(x){if(x.ok)return dentro(x.scheda);var id2=chiave(c,n);if(id2===id)return nonTrovato();/* magari ha scritto prima il cognome */return EJ.chiama({a:'iscritto',id:id2,scheda:1}).then(function(y){if(y.ok){var t=n;n=c;c=t;id=id2;dentro(y.scheda)}else nonTrovato()})})
       .catch(function(){er.textContent='Non riesco a collegarmi. Chiama l\'insegnante.'})}
   document.getElementById('ok').onclick=ok;document.getElementById('cg').onkeydown=function(ev){if(ev.key==='Enter')ok()};document.getElementById('nm').focus()}
 function home(){

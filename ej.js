@@ -75,8 +75,8 @@
       raw.set('ej-d@' + id, JSON.stringify(ora));
     }).catch(function () {});
   }
-  function scarica(id) {
-    return chiama({ a: 'leggi', id: id }).then(function (x) {
+  function scarica(id, scheda) { /* scheda: già arrivata insieme al controllo del nome, non si richiede */
+    return (scheda ? Promise.resolve(scheda) : chiama({ a: 'leggi', id: id })).then(function (x) {
       var t = json('ej-t@' + id, {}), d = json('ej-d@' + id, {});
       Object.keys(x.dati || {}).forEach(function (k) {
         var nuovo = x.dati[k];
@@ -85,7 +85,8 @@
         t[k] = nuovo.t; delete d[k];
       });
       raw.set('ej-t@' + id, JSON.stringify(t)); raw.set('ej-d@' + id, JSON.stringify(d));
-      return invia(id).then(function () { return x });
+      invia(id); /* quello che manca all'archivio parte da solo: il bambino non aspetta */
+      return x;
     }).catch(function () { return null });
   }
   addEventListener('pagehide', function () { if (A) invia(A) });
