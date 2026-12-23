@@ -112,6 +112,31 @@
   /* ---------- gioco spento: si apre solo con il lucchetto aperto ---------- */
   var CARTELLE = { 'citta-dei-costruttori': 'citta', 'battaglia-navale': 'battaglia', 'piccoli-ingegneri': 'ponti', 'pixel-art-cartesiana': 'pixelart',
     'come-funziona-il-computer': 'computer', 'laboratorio-dei-robot': 'robot', 'la-gara-pazza': 'gara', 'catapulte-matte': 'catapulta', 'la-storia-incacchiata': 'storia', 'torri-rotolanti': 'torri', 'rocca-stellata': 'rocca', 'fuga-da-alcatraz': 'alcatraz', 'bottiglia-motoscafo': 'bottiglia', 'corsa-a-ostacoli': 'corsa', 'il-treno-che-vola': 'treno', 'rami-code': 'rami', 'il-codice-delle-luci': 'luci', 'uova-di-dino-pazze': 'uova', 'robot-scarico': 'scarico', 'robottino-sparabolle': 'robottino', 'il-capo-delle-leggi': 'capo', 'arena-bulloni': 'arena', 'tangram-magico': 'tangram' };
+  /* ---------- browser senza accelerazione grafica: i giochi vanno a scatti e si segnala, in tutti i giochi (Valerio 23/12/2026:
+     «se un browser non ha un'accelerazione in tutti i giochi, devi segnalarmelo») ---------- */
+  function senzaAccelerazione() {
+    try {
+      var x = document.createElement('canvas').getContext('webgl', { failIfMajorPerformanceCaveat: true });
+      if (!x) return true;
+      var i = x.getExtension('WEBGL_debug_renderer_info'), chi = i ? String(x.getParameter(i.UNMASKED_RENDERER_WEBGL)) : '';
+      var via = x.getExtension('WEBGL_lose_context'); if (via) via.loseContext();
+      return /swiftshader|llvmpipe|software|basic render/i.test(chi);
+    } catch (e) { return false }
+  }
+  function avvisaScatti() {
+    if (window.top !== window || sessionStorage.getItem('ej-scatti') || !senzaAccelerazione()) return;
+    var a = document.createElement('div'); a.id = 'ej-scatti'; a.setAttribute('role', 'alert');
+    a.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483647;width:min(640px,90vw);box-sizing:border-box;background:#FFF;border:8px solid #D6402F;border-radius:22px;padding:22px 26px;text-align:center;color:#2C2C2C;font:700 24px/1.35 system-ui,sans-serif;box-shadow:0 8px 40px rgba(0,0,0,.6)';
+    a.innerHTML = '<div style="font-size:32px;font-weight:900;color:#D6402F">Chiama il maestro</div>'
+      + '<div style="margin:10px 0">Questo browser è senza accelerazione grafica: i giochi vanno a scatti.</div>'
+      + '<div style="font-size:18px;font-weight:600">Impostazioni del browser → Sistema → Usa accelerazione grafica → riavvia il browser.</div>'
+      + '<button type="button" style="margin-top:16px;font:900 24px system-ui;background:#FFC300;border:4px solid #2C2C2C;border-radius:16px;padding:8px 26px;cursor:pointer">Va bene</button>';
+    ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'touchstart', 'touchend'].forEach(function (e) { a.addEventListener(e, function (v) { v.stopPropagation() }) });
+    a.querySelector('button').onclick = function () { sessionStorage.setItem('ej-scatti', '1'); a.remove() };
+    document.body.appendChild(a);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avvisaScatti); else avvisaScatti();
+
   var QUI = CARTELLE[location.pathname.split('/')[1]];
   if (QUI) ascolta();
   /* EJ.admin(): vero se chi gioca è l'amministratore (account di Valerio con la sua password, o suo codice scritto nel lucchetto).
