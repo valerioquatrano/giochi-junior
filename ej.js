@@ -98,9 +98,11 @@
   function promossi(id) {
     var q = id ? '@' + id : '';
     var liv = +raw.get('ponti-liv' + q), fatti = json('ponti-fatti' + q, []);
-    var vecchio = id ? (json('ej-t@' + id, {})['ponti-liv'] || 0) < DIECI : !raw.get('ej-ponti-dieci');
+    var t = id ? json('ej-t@' + id, {}) : {}, prima = function (k) { return id ? (t[k] || 0) < DIECI : !raw.get('ej-ponti-dieci') };
+    /* arrivato al 10°: è fermo lì, oppure aveva superato il 9 ed è tornato indietro a rigiocare */
+    var arrivato = (liv === 9 && prima('ponti-liv')) || (fatti.indexOf(8) >= 0 && prima('ponti-fatti'));
     if (!id) raw.set('ej-ponti-dieci', '1');
-    if (raw.get('ponti-finita' + q) || !(liv >= 10 || fatti.some(function (n) { return n >= 9 }) || (liv === 9 && vecchio))) return;
+    if (raw.get('ponti-finita' + q) || !(liv >= 10 || fatti.some(function (n) { return n >= 9 }) || arrivato)) return;
     raw.set('ponti-fatti' + q, '[0,1,2,3,4,5,6,7,8,9]'); raw.set('ponti-finita' + q, '1');
     if (id) { segna('ponti-fatti@' + id); segna('ponti-finita@' + id) }
   }
