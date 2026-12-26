@@ -150,7 +150,7 @@
     var aperto = admin();
     var chiuso = json('ej-spenti', []).indexOf(QUI) >= 0;
     /* gioco in bozza (data-bozza nel menu): è il contrario, sta nell'elenco quando il maestro lo ha ACCESO (12/12/2026: Torri si apriva e tornava al menu) */
-    if (['cavalli', 'torri', 'rami', 'luci', 'uova', 'scarico', 'robottino', 'arena', 'tangram', 'faro', 'uovo', 'spia', 'simmetria', 'tesoro', 'tascabile'].indexOf(QUI) >= 0) chiuso = !chiuso;
+    if (['cavalli', 'torri', 'rami', 'uova', 'scarico', 'robottino', 'arena', 'tangram', 'faro', 'uovo', 'spia', 'simmetria', 'tesoro', 'tascabile'].indexOf(QUI) >= 0) chiuso = !chiuso;
     if (QUI && !aperto && chiuso) location.replace('/giochi-junior/');
   }
   function stato() {
