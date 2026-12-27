@@ -135,8 +135,7 @@ a.tile.chiuso .im,a.tile.chiuso .nm{filter:grayscale(1);opacity:.45}
   <div class="cella" data-bozza><a class="tile spento" data-g="spia" href="https://valerioquatrano.github.io/spia-segreta/"><div class="im"><img src="img/spia.jpg" alt=""></div><div class="nm">Spia segreta <span class="tag cod">coding</span></div></a></div>
   <div class="cella" data-bozza><a class="tile spento" data-g="tesoro" href="https://valerioquatrano.github.io/tesoro-in-fondo-al-mare/"><div class="im"><img src="img/tesoro.jpg" alt=""></div><div class="nm">Il tesoro in fondo al mare <span class="tag ing">ingegneria</span></div></a></div>
   <div class="cella" data-bozza><a class="tile spento" data-g="cavalli" href="https://valerioquatrano.github.io/corsa-dei-cavalli/"><div class="im"><img src="img/cavalli.jpg" alt=""></div><div class="nm">La corsa dei cavalli <span class="tag mat">logica</span></div></a></div>
-  <!-- Il mondo sotto vetro tolto dalla griglia (Valerio 27/12/2026): il segnaposto tiene ferme le lettere degli altri giochi -->
-  <a class="tile" data-g="acqua" data-tolto hidden style="display:none"></a>
+  <div class="cella" data-bozza><a class="tile spento" data-g="acqua" href="https://valerioquatrano.github.io/mondo-sotto-vetro/"><div class="im"><img src="img/acqua.jpg" alt=""></div><div class="nm">Il mondo sotto vetro <span class="tag sci">scienze</span></div></a></div>
   <div class="cella" data-bozza><a class="tile spento" data-g="tascabile" href="https://valerioquatrano.github.io/citta-tascabile/"><div class="im"><img src="img/tascabile.jpg" alt=""></div><div class="nm">Città Tascabile <span class="tag ing">ingegneria</span></div></a></div>
   <div class="cella" data-bozza><a class="tile spento" data-g="mostri" href="https://valerioquatrano.github.io/tavola-dei-mostri/"><div class="im"><img src="img/mostri.jpg" alt=""></div><div class="nm">La tavola dei mostri <span class="tag mat">matematica</span></div></a></div>
   <div class="cella" data-bozza><a class="tile spento" data-g="elementi" href="https://valerioquatrano.github.io/citta-degli-elementi/"><div class="im"><img src="img/elementi.jpg" alt=""></div><div class="nm">La città degli elementi <span class="tag sci">scienze</span></div></a></div>
@@ -161,7 +160,7 @@ function sequenza(){var q=codici().filter(function(x){return x.slice(0,3)==='seq
 function scelto(){var c=sequenza(),L=[];if(c)c.split('').forEach(function(l){var g=CODICI[l.charCodeAt(0)-97];if(g&&L.indexOf(g)<0)L.push(g)});
   return L.concat(CODICI.filter(function(g){return L.indexOf(g)<0}))}
 function accesi(){var spenti=EJ.json('ej-spenti',[]);ORDINE=scelto();
-  return ORDINE.filter(function(g){if(!document.querySelector('#home a.tile:not([data-tolto])[data-g="'+g+'"]'))return false;var bozza=!!document.querySelector('.cella[data-bozza] a.tile[data-g="'+g+'"]');return bozza?spenti.indexOf(g)>=0:spenti.indexOf(g)<0})}
+  return ORDINE.filter(function(g){if(!document.querySelector('#home a.tile[data-g="'+g+'"]'))return false;var bozza=!!document.querySelector('.cella[data-bozza] a.tile[data-g="'+g+'"]');return bozza?spenti.indexOf(g)>=0:spenti.indexOf(g)<0})}
 /* il maestro sceglie, sblocco per sblocco, se ne apre 1 o 2. La scelta sta nell'archivio insieme ai giochi spenti: doppioa, doppiob… */
 function doppio(k){return 'doppio'+'abcdefghijklmnopqrstuvwxyz'[k]}
 function passi(lista){var spenti=EJ.json('ej-spenti',[]),resto=(lista||accesi()).slice(SUBITO),P=[];
@@ -239,7 +238,7 @@ function bacheca(){
   BADGE.forEach(function(b){var si=vinto(b[0],u.id);h+='<div class="med'+(si?'':' no')+'" tabindex="0" role="button" data-b="'+b[0]+'">'+b[2]+'<span>'+esc(b[1])+'</span><span class="st">'+(si?'Vinto':'Da vincere')+'</span></div>'});
   A.innerHTML=h+'</div>';document.getElementById('ind').onclick=home;
   [].forEach.call(A.querySelectorAll('.med'),function(m){var g=m.getAttribute('data-b');
-    function f(){if(!m.classList.contains('no'))return filmato(g);var t=document.querySelector('#home a.tile:not([data-tolto])[data-g="'+g+'"]');if(t){home();t.click()}}
+    function f(){if(!m.classList.contains('no'))return filmato(g);var t=document.querySelector('#home a.tile[data-g="'+g+'"]');if(t){home();t.click()}}
     m.onclick=f;m.onkeydown=function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();f()}}})}
 /* badge vinto: parte il video di Einstein, lo stesso del QR della figurina */
 function filmato(g){var v=document.createElement('div');v.className='vel';v.setAttribute('role','dialog');
@@ -380,7 +379,7 @@ function maestroTesto(){M.innerHTML='<svg width="22" height="22" viewBox="0 0 60
 var O=document.createElement('button');O.type='button';O.className='maestro';O.hidden=true;O.textContent='Ordine dei giochi';document.body.appendChild(O);
 var Bm=document.createElement('button');Bm.type='button';Bm.className='maestro';Bm.hidden=true;Bm.textContent='Bambini';document.body.appendChild(Bm);
 
-function riga(g,n){var t=document.querySelector('#home a.tile:not([data-tolto])[data-g="'+g+'"]');
+function riga(g,n){var t=document.querySelector('#home a.tile[data-g="'+g+'"]');
   return '<div class="r" data-g="'+g+'"><b>'+n+'°</b><img src="'+t.querySelector('img').getAttribute('src')+'" alt=""><span>'+esc(t.querySelector('.nm').firstChild.textContent.trim())+'</span>'+(n==='– '?'':'<span class="sposta">'+[['su','Sposta prima','M6 20L18 8L30 20'],['giu','Sposta dopo','M6 8L18 20L30 8']].map(function(f){return '<button type="button" data-v="'+f[0]+'" aria-label="'+f[1]+'"><svg width="36" height="28" viewBox="0 0 36 28"><path d="'+f[2]+'" fill="none" stroke="#2C2C2C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'}).join('')+'</span>')+'</div>'}
 function ordine(){var v=document.createElement('div');v.className='vel';v.setAttribute('role','dialog');v.style.overflow='auto';v.style.justifyContent='flex-start';v.style.gap='14px';v.style.padding='4vh 0';document.body.appendChild(v);
   var bozza=null; /* ordine spostato e non ancora salvato */
@@ -397,7 +396,7 @@ function ordine(){var v=document.createElement('div');v.className='vel';v.setAtt
     passi(vivi).forEach(function(p,k){h+='<h2>'+(k+1)+'° gioco finito: ne apre '+p.giochi.length+'</h2>';
       p.giochi.forEach(function(g){h+=riga(g,++n)});
       h+='<div class="quanti">'+[1,2].map(function(q){var si=p.due===(q===2);return '<button type="button" data-k="'+k+'" data-q="'+q+'" aria-pressed="'+si+'">Aprine '+q+'</button>'}).join('')+'</div>'});
-    var fuori=ORDINE.filter(function(g){return vivi.indexOf(g)<0&&!!document.querySelector('#home a.tile:not([data-tolto])[data-g="'+g+'"]')}); /* un gioco tolto dalla griglia (Rocca) non ha riquadro: senza questo filtro riga() si rompeva e l'ordine non si apriva (Valerio 20/12/2026) */
+    var fuori=ORDINE.filter(function(g){return vivi.indexOf(g)<0&&!!document.querySelector('#home a.tile[data-g="'+g+'"]')}); /* un gioco tolto dalla griglia (Rocca) non ha riquadro: senza questo filtro riga() si rompeva e l'ordine non si apriva (Valerio 20/12/2026) */
     if(fuori.length){h+='<h2>Spenti: non contano</h2>';fuori.forEach(function(g){h+=riga(g,'– ').replace('<b>– °</b>','<b>–</b>')})}
     var giu=v.scrollTop;v.innerHTML=h+'</div><div class="bb">'+(bozza?'<button type="button" class="btn giallo salva">Salva l\'ordine</button>':'')+'<div class="btn chiudi" tabindex="0">Chiudi</div></div>';v.scrollTop=giu;
     if(bozza)v.querySelector('.salva').onclick=salva;
@@ -446,7 +445,7 @@ function bambinoGiochi(b,v){
   EJ.scarica(b.id).then(function(){disegnaGiochi(b,v)})}
 function disegnaGiochi(b,v){
   var ap=aperti(b.id),h='<div class="q">'+esc(b.nome+' '+b.cognome)+'</div><div class="ordine">';
-  accesi().forEach(function(g){var t=document.querySelector('#home a.tile:not([data-tolto])[data-g="'+g+'"]'),fin=finita(g,b.id),aperto=ap.indexOf(g)>=0,pa=!!EJ.raw.get('ej-premio-apri-'+g+'@'+b.id),pf=!!EJ.raw.get('ej-premio-fine-'+g+'@'+b.id);
+  accesi().forEach(function(g){var t=document.querySelector('#home a.tile[data-g="'+g+'"]'),fin=finita(g,b.id),aperto=ap.indexOf(g)>=0,pa=!!EJ.raw.get('ej-premio-apri-'+g+'@'+b.id),pf=!!EJ.raw.get('ej-premio-fine-'+g+'@'+b.id);
     var st=fin?'Finito':aperto?'Aperto':'Chiuso',bt='';
     if(!fin&&!aperto)bt+='<button type="button" class="btn giallo" data-p="apri" data-g="'+g+'">Apri a lui</button>';
     if(!fin&&pa)bt+='<button type="button" class="btn" data-p="chiudi" data-g="'+g+'">Richiudi</button>';
