@@ -180,7 +180,7 @@ function parte(g,id){var q='@'+id,lista={battaglia:['bn-fatti',4],ponti:['ponti-
   else if(g==='robot'){n=+EJ.raw.get('robot-fatti'+q)||0;t=20}
   else if(g==='citta'){var st=EJ.json('citta-quartiere'+q,{}).stelle||{};n=Object.keys(st).filter(function(k){return /^[mf]\d+$/.test(k)}).length;t=9}
   else if({cavalli:1,storia:1,gara:1,catapulta:1,pixelart:1,luci:1,tangram:1,faro:1,microscopio:1,uovo:1,sabbia:1,spia:1,acqua:1,simmetria:1,tesoro:1,tascabile:1,elementi:1}[g]){/* giochi che salvano il livello a cui sei arrivato (Valerio 19/12/2026: «la percentuale fatta deve stare a tutti quanti») */
-    var LV={elementi:['elementi-liv',66],tascabile:['tascabile-liv',8],acqua:['acqua-liv',25],cavalli:['cavalli-liv',10],tesoro:['tesoro-liv',8],uovo:['uovo-liv',5],simmetria:['simmetria-liv',11],sabbia:['sabbia-liv',18],storia:['storia-liv',24],gara:['gara-liv',12],catapulta:['catapulta-liv',12],pixelart:['pixelart-liv',8],luci:['luci-punto',40],tangram:['tangram-liv',10],faro:['faro-liv',10],mostri:['mostri-liv',20],microscopio:['microscopio-liv',10],spia:['spia-liv',13]}[g];n=+EJ.raw.get(LV[0]+q)||0;t=LV[1]}
+    var LV={elementi:['elementi-liv',66],tascabile:['tascabile-liv',8],acqua:['acqua-liv',25],cavalli:['cavalli-liv',10],tesoro:['tesoro-liv',8],uovo:['uovo-liv',5],simmetria:['simmetria-liv',11],sabbia:['sabbia-liv',18],storia:['storia-liv',24],gara:['gara-liv',12],catapulta:['catapulta-liv',12],pixelart:['pixelart-liv',8],luci:['luci-punto',40],tangram:['tangram-liv',10],faro:['faro-liv',10],mostri:['mostri-liv',20],microscopio:['microscopio-liv',10],spia:['spia-liv',8]}[g];n=+EJ.raw.get(LV[0]+q)||0;t=LV[1]}
   else return null;
   return Math.min(1,n/t)}
 /* soglie (Valerio 13/12/2026): dal 75% «Manca poco!», dal 65% «Ci siamo quasi!» */
